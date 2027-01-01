@@ -1,0 +1,36 @@
+{
+  // Konfigurasi Cloudflare Workers + Static Assets + D1 untuk FizikTrack PBD
+  "name": "fiziktrack-pbd",
+  "main": "src/worker.js",
+  "compatibility_date": "2027-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Hidangkan fail aplikasi web dari folder ./app dan halakan /api/* ke Worker dahulu
+  "assets": {
+    "directory": "./app",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Pemantauan pengeluaran (Logs & Traces) mengikut amalan terbaik Cloudflare
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+
+  // Sambungan Pangkalan Data Cloudflare D1 (fiziktrack-db)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fiziktrack-db",
+      "database_id": "30fc75c4-c6ff-48f9-9ce2-0b01d38f193e"
+    }
+  ]
+}

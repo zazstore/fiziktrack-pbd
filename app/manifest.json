@@ -1,0 +1,10 @@
+{
+  "name": "FizikTrack PBD — Fizik Tingkatan 4",
+  "short_name": "FizikTrack PBD",
+  "description": "Sistem pengurusan dan dokumentasi Pentaksiran Bilik Darjah (PBD) bersepadu berasaskan konsep Sekali Rekod, Tiga Output untuk Fizik Tingkatan 4.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#1e3a5f",
+  "lang": "ms"
+}
