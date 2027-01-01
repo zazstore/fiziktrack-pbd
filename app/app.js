@@ -5,29 +5,32 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "fiziktrack_pbd_state_v1";
-  const QUEUE_KEY = "fiziktrack_pbd_offline_queue_v1";
-  const { METHODS, TP_GENERAL, CHAPTERS, createStudents, createDemoRecords, createDemoInterventions } = window.FIZIK_DATA;
+  const STORAGE_PREFIX = "fiziktrack_pbd_state_v2_";
+  const QUEUE_PREFIX = "fiziktrack_pbd_queue_v2_";
+  const { METHODS, TP_GENERAL, CHAPTERS, createStudents, createDemoRecords, createDemoInterventions, createDemoFinalReports } = window.FIZIK_DATA;
 
-  let state = loadLocalState();
-  let offlineQueue = loadOfflineQueue();
-  let selectedQuickMethod = METHODS[3].id; // Aktiviti Amali
-  let selectedQuickTP = 4;
-  let batchSelections = {}; // { studentId: tpNumber }
-
-  // Status Cloud Sync (Cloudflare Workers + D1)
+  // Status Cloud Sync (Cloudflare Workers + D1 Multi-User)
   const cloud = {
     detected: false,       // True jika berjalan di Cloudflare Worker (/api/auth/me wujud)
     dbBound: false,
     pinConfigured: false,
     authenticated: false,
     localOverride: false,  // Pengguna memilih mod pratonton tempatan
-    teacherName: "Cikgu Farah",
+    user: null,            // { id, username, displayName }
+    teacherName: "Guru Fizik",
+    totalUsers: 0,
     version: null,
     lastSyncedAt: null,
     syncing: false,
     pollTimer: null
   };
+
+  // Inisialisasi awal tanpa Temporal Dead Zone (TDZ)
+  let state = { version: "empty", students: [], records: [], interventions: [], finalReports: {} };
+  let offlineQueue = [];
+  let selectedQuickMethod = METHODS[3].id; // Aktiviti Amali
+  let selectedQuickTP = 4;
+  let batchSelections = {}; // { studentId: tpNumber }
 
   const PAGE_META = {
     dashboard: {
@@ -63,18 +66,29 @@
     const students = createStudents();
     const records = createDemoRecords(students);
     const interventions = createDemoInterventions(students, records);
+    const finalReports = createDemoFinalReports ? createDemoFinalReports(students, records) : {};
     return {
       version: "demo-local",
       students,
       records,
       interventions,
-      finalReports: {}
+      finalReports
     };
   }
 
-  function loadLocalState() {
+  function getStorageKey() {
+    const scope = cloud.user && cloud.user.id ? cloud.user.id : "local";
+    return `${STORAGE_PREFIX}${scope}`;
+  }
+
+  function getQueueKey() {
+    const scope = cloud.user && cloud.user.id ? cloud.user.id : "local";
+    return `${QUEUE_PREFIX}${scope}`;
+  }
+
+  function loadLocalState(fallbackToDemo = true) {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(getStorageKey());
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.students) && Array.isArray(parsed.records)) {
@@ -84,25 +98,32 @@
         }
       }
     } catch (err) {
-      console.warn("Gagal membaca storan tempatan, memuat data demo:", err);
+      console.warn("Gagal membaca storan tempatan:", err);
+    }
+    if (!fallbackToDemo) {
+      return { version: "empty", students: [], records: [], interventions: [], finalReports: {} };
     }
     const demo = buildFreshDemoState();
-    saveLocalState(demo);
+    try {
+      localStorage.setItem(getStorageKey(), JSON.stringify(demo));
+    } catch {
+      // abaikan
+    }
     return demo;
   }
 
   function saveLocalState(nextState) {
     if (nextState) state = nextState;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (err) {
+      localStorage.setItem(getStorageKey(), JSON.stringify(state));
+    } catch {
       showToast("Amaran: Ruang storan pelayar penuh. Cuba elakkan foto terlalu besar.");
     }
   }
 
   function loadOfflineQueue() {
     try {
-      const raw = localStorage.getItem(QUEUE_KEY);
+      const raw = localStorage.getItem(getQueueKey());
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
@@ -111,7 +132,7 @@
 
   function saveOfflineQueue() {
     try {
-      localStorage.setItem(QUEUE_KEY, JSON.stringify(offlineQueue));
+      localStorage.setItem(getQueueKey(), JSON.stringify(offlineQueue));
     } catch {
       // abaikan jika kuota penuh
     }
@@ -137,6 +158,7 @@
     const topBtn = document.getElementById("btn-sync-now");
     const topLabel = document.getElementById("topbar-sync-label");
     const logoutBtn = document.getElementById("btn-logout");
+    const topLogoutBtn = document.getElementById("btn-topbar-logout");
     const emptyBanner = document.getElementById("cloud-empty-banner");
 
     sidePill.classList.remove("sync-warn", "sync-offline");
@@ -156,6 +178,7 @@
 
     if (isCloudActive()) {
       logoutBtn.style.display = "inline-block";
+      topLogoutBtn.style.display = "inline-flex";
       emptyBanner.classList.toggle("show", state.students.length === 0);
 
       if (cloud.syncing) {
@@ -176,6 +199,7 @@
       }
     } else {
       logoutBtn.style.display = "none";
+      topLogoutBtn.style.display = "none";
       emptyBanner.classList.remove("show");
       sideText.textContent = "Storan Tempatan (Offline Ready)";
       topLabel.textContent = "💾 Mod Tempatan";
@@ -303,27 +327,48 @@
     cloud.pollTimer = setInterval(checkRemoteVersionAndSync, 25000);
   }
 
-  function showAuthOverlay(errorMessage) {
+  function setAuthTab(tabName) {
+    document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.authTab === tabName);
+    });
+    document.getElementById("form-login").style.display = tabName === "login" ? "flex" : "none";
+    document.getElementById("form-register").style.display = tabName === "register" ? "flex" : "none";
+    const errEl = document.getElementById("auth-error");
+    errEl.style.display = "none";
+  }
+
+  function showAuthOverlay(errorMessage, preferredTab) {
     const overlay = document.getElementById("auth-overlay");
     const setupAlert = document.getElementById("auth-setup-alert");
     const errEl = document.getElementById("auth-error");
-    const submitBtn = document.getElementById("btn-login-submit");
+    const loginBtn = document.getElementById("btn-login-submit");
+    const regBtn = document.getElementById("btn-register-submit");
 
     const notes = [];
     if (!cloud.dbBound) {
       notes.push("• Pangkalan data <strong>Cloudflare D1 (binding DB)</strong> belum disambungkan dalam <code>wrangler.jsonc</code>.");
     }
     if (!cloud.pinConfigured) {
-      notes.push("• Secret <strong>TEACHER_PIN</strong> belum ditetapkan di <em>Cloudflare Dashboard → Settings → Variables and Secrets</em>.");
+      notes.push("• Secret <strong>TEACHER_PIN</strong> belum ditetapkan di <em>Cloudflare Dashboard → Settings → Runtime variables and secrets</em>.");
     }
 
     if (notes.length > 0) {
       setupAlert.style.display = "block";
       setupAlert.innerHTML = `<strong>Persediaan Cloud Belum Lengkap:</strong><br>${notes.join("<br>")}<br><span style="font-size:11.5px;">Rujuk fail <code>PANDUAN-DEPLOY-CLOUDFLARE.md</code> atau cuba Mod Demo Tempatan buat sementara waktu.</span>`;
-      submitBtn.disabled = !cloud.pinConfigured;
+      loginBtn.disabled = !cloud.pinConfigured || !cloud.dbBound;
+      regBtn.disabled = !cloud.pinConfigured || !cloud.dbBound;
     } else {
       setupAlert.style.display = "none";
-      submitBtn.disabled = false;
+      loginBtn.disabled = false;
+      regBtn.disabled = false;
+    }
+
+    if (preferredTab) {
+      setAuthTab(preferredTab);
+    } else if (cloud.totalUsers === 0) {
+      setAuthTab("register");
+    } else {
+      setAuthTab("login");
     }
 
     if (errorMessage) {
@@ -341,7 +386,6 @@
   }
 
   async function initCloudConnection() {
-    // Jika dibuka terus melalui file://, kekal dalam Mod Tempatan
     if (window.location.protocol === "file:") {
       cloud.detected = false;
       updateSyncIndicators();
@@ -354,17 +398,19 @@
       cloud.dbBound = Boolean(info.dbBound);
       cloud.pinConfigured = Boolean(info.pinConfigured);
       cloud.authenticated = Boolean(info.authenticated);
-      if (info.teacherName) cloud.teacherName = info.teacherName;
+      cloud.totalUsers = Number(info.totalUsers || 0);
+      cloud.user = info.user || null;
+      cloud.teacherName = info.user ? info.user.displayName : (info.teacherName || "Guru Fizik");
 
-      if (cloud.authenticated && cloud.dbBound) {
+      if (cloud.authenticated && cloud.dbBound && cloud.user) {
+        offlineQueue = loadOfflineQueue();
         hideAuthOverlay();
         await pullCloudState(true);
         startCloudPolling();
       } else {
-        showAuthOverlay();
+        showAuthOverlay(null, cloud.totalUsers === 0 ? "register" : "login");
       }
     } catch {
-      // Bukan Cloudflare Worker (contoh server statik biasa) -> kekal Mod Tempatan
       cloud.detected = false;
     }
     updateSyncIndicators();
@@ -1524,63 +1570,129 @@
   // Event Listeners
   // ---------------------------------------------------------------------------
   function bindEvents() {
-    // Log Masuk Guru (Cloudflare Workers)
+    // Tukar tab Log Masuk <-> Daftar Guru Baharu
+    document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
+    });
+
+    // Log Masuk Guru (Username + Kata Laluan)
     document.getElementById("form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pin = document.getElementById("login-pin").value.trim();
-      const teacherName = document.getElementById("login-teacher-name").value.trim() || "Cikgu Farah";
+      const username = document.getElementById("login-username").value.trim();
+      const password = document.getElementById("login-password").value;
       const errEl = document.getElementById("auth-error");
       const btn = document.getElementById("btn-login-submit");
 
       errEl.style.display = "none";
       btn.disabled = true;
-      btn.textContent = "Menyemak PIN & menyambung Cloud...";
+      btn.textContent = "Menyemak akaun & menyambung Cloud...";
 
       try {
         const res = await apiFetch("/api/auth/login", {
           method: "POST",
-          body: JSON.stringify({ pin, teacherName })
+          body: JSON.stringify({ username, password })
         });
         cloud.authenticated = true;
         cloud.localOverride = false;
-        cloud.teacherName = res.teacherName || teacherName;
-        document.getElementById("login-pin").value = "";
+        cloud.user = res.user;
+        cloud.teacherName = res.user ? res.user.displayName : res.teacherName;
+        offlineQueue = loadOfflineQueue();
+        document.getElementById("login-password").value = "";
         hideAuthOverlay();
         if (cloud.dbBound) {
           await pullCloudState(true);
           startCloudPolling();
-          showToast(`Selamat datang, ${cloud.teacherName}! Data Cloud D1 disegerakkan.`);
-        } else {
-          showToast("Log masuk berjaya, tetapi pangkalan data D1 belum disambung.");
+          showToast(`Selamat datang, ${cloud.teacherName}! Data kelas anda disegerakkan.`);
         }
       } catch (err) {
         errEl.style.display = "block";
         errEl.textContent = err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "🔐 Log Masuk & Segerak Data Cloud";
+        btn.textContent = "🔐 Log Masuk ke Ruang Kerja Saya";
+        updateSyncIndicators();
+      }
+    });
+
+    // Daftar Akaun Guru Baharu (Cikgu Amirul, Cikgu Mia, Cikgu Huda, dll.)
+    document.getElementById("form-register").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const displayName = document.getElementById("reg-display-name").value.trim();
+      const username = document.getElementById("reg-username").value.trim();
+      const password = document.getElementById("reg-password").value;
+      const schoolCode = document.getElementById("reg-school-code").value.trim();
+      const errEl = document.getElementById("auth-error");
+      const btn = document.getElementById("btn-register-submit");
+
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Mendaftarkan akaun guru baharu...";
+
+      try {
+        const res = await apiFetch("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({ displayName, username, password, schoolCode })
+        });
+        cloud.authenticated = true;
+        cloud.localOverride = false;
+        cloud.user = res.user;
+        cloud.teacherName = res.user ? res.user.displayName : displayName;
+        cloud.totalUsers = (cloud.totalUsers || 0) + 1;
+        offlineQueue = [];
+        document.getElementById("reg-password").value = "";
+        document.getElementById("reg-school-code").value = "";
+        hideAuthOverlay();
+        await pullCloudState(true);
+        startCloudPolling();
+        showToast(`Akaun ${cloud.teacherName} berjaya didaftarkan! Ruang kerja peribadi anda kini aktif.`);
+      } catch (err) {
+        errEl.style.display = "block";
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Daftar Akaun Guru & Mula Guna";
         updateSyncIndicators();
       }
     });
 
     document.getElementById("btn-use-local-preview").addEventListener("click", () => {
       cloud.localOverride = true;
+      cloud.user = null;
+      cloud.teacherName = "Cikgu Farah (Demo)";
+      state = loadLocalState(true);
+      offlineQueue = [];
       hideAuthOverlay();
-      updateSyncIndicators();
+      refreshDynamicSelectors();
+      renderAll();
       showToast("Berjalan dalam Mod Demo Tempatan (data disimpan di pelayar ini sahaja).");
     });
 
-    document.getElementById("btn-logout").addEventListener("click", async () => {
+    async function performLogout() {
       try {
         await apiFetch("/api/auth/logout", { method: "POST" });
       } catch {
         // abaikan
       }
       cloud.authenticated = false;
+      cloud.user = null;
+      cloud.version = null;
+      cloud.teacherName = "Guru Fizik";
       if (cloud.pollTimer) clearInterval(cloud.pollTimer);
-      updateSyncIndicators();
-      showAuthOverlay();
-      showToast("Anda telah log keluar.");
+      state = { version: "empty", students: [], records: [], interventions: [], finalReports: {} };
+      offlineQueue = [];
+      refreshDynamicSelectors();
+      renderAll();
+      showAuthOverlay(null, "login");
+      showToast("Anda telah log keluar. Guru lain boleh log masuk sekarang.");
+    }
+
+    document.getElementById("btn-logout").addEventListener("click", performLogout);
+    document.getElementById("btn-topbar-logout").addEventListener("click", performLogout);
+
+    document.getElementById("teacher-chip").addEventListener("click", () => {
+      if (cloud.detected && !cloud.authenticated) {
+        showAuthOverlay();
+      }
     });
 
     document.getElementById("btn-sync-now").addEventListener("click", async () => {
@@ -2081,7 +2193,9 @@
     });
   }
 
-  // Mula aplikasi
+  // Mula aplikasi (selamat daripada TDZ — muat storan selepas semua deklarasi siap)
+  state = loadLocalState(window.location.protocol === "file:");
+  offlineQueue = loadOfflineQueue();
   initControls();
   bindEvents();
   renderAll();

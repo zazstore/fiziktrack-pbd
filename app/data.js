@@ -357,38 +357,66 @@ window.FIZIK_DATA = (function () {
       studentProfile[st.id] = base;
     });
 
-    // Penilaian sampel merentasi Bab 1 hingga Bab 4 (seolah-olah pertengahan/akhir semester)
+    // Penilaian sampel lengkap merentasi kesemua 6 Bab Fizik Tingkatan 4 (KSSM)
+    // melibatkan kesemua 5 instrumen: Latihan, Ujian, Pemerhatian, Aktiviti Amali & Hasil Kerja Murid
+    const sampleGraphSvg =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+          <rect width="320" height="180" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="160" y="20" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#0f2547">Eviden Graf Amali: T² lawan l (Bandul Ringkas)</text>
+          <line x1="45" y1="148" x2="290" y2="148" stroke="#334155" stroke-width="2"/>
+          <line x1="45" y1="148" x2="45" y2="34" stroke="#334155" stroke-width="2"/>
+          <line x1="45" y1="148" x2="275" y2="42" stroke="#1d4ed8" stroke-width="2.5"/>
+          <circle cx="90" cy="126" r="4" fill="#dc2626"/>
+          <circle cx="138" cy="105" r="4" fill="#dc2626"/>
+          <circle cx="185" cy="83" r="4" fill="#dc2626"/>
+          <circle cx="232" cy="61" r="4" fill="#dc2626"/>
+          <circle cx="268" cy="46" r="4" fill="#dc2626"/>
+          <text x="170" y="168" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">Panjang Bandul, l (cm)</text>
+          <text x="16" y="95" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569" transform="rotate(-90 16 95)">T² (s²)</text>
+        </svg>`
+      );
+
     const assessmentPlan = [
-      { chapterId: "B1", spCode: "1.1.1", method: "Latihan", date: "2026-03-04", note: "Latihan pengelasan kuantiti fizik dan unit SI." },
-      { chapterId: "B1", spCode: "1.2.3", method: "Aktiviti Amali", date: "2026-03-11", note: "Eksperimen Bandul Ringkas — kemahiran mengukur tempoh ayunan & plot graf." },
+      { chapterId: "B1", spCode: "1.1.1", method: "Latihan", date: "2026-02-18", note: "Latihan pengelasan kuantiti asas, terbitan, skalar & vektor." },
+      { chapterId: "B1", spCode: "1.2.3", method: "Aktiviti Amali", date: "2026-03-04", note: "Eksperimen Bandul Ringkas — kemahiran mengukur tempoh ayunan & plot graf T² lawan l.", withPhotoSample: true },
       { chapterId: "B2", spCode: "2.1.2", method: "Aktiviti Amali", date: "2026-03-25", note: "Eksperimen troli & jangka masa detik di Makmal Fizik 1." },
       { chapterId: "B2", spCode: "2.2.1", method: "Ujian", date: "2026-04-08", note: "Ujian topikal pentafsiran graf sesaran-masa dan halaju-masa." },
       { chapterId: "B2", spCode: "2.6.1", method: "Pemerhatian", date: "2026-04-15", note: "Pemerhatian perbincangan kumpulan penyelesaian masalah F = ma." },
       { chapterId: "B3", spCode: "3.1.1", method: "Latihan", date: "2026-05-06", note: "Latihan pengiraan daya graviti dan notasi saintifik." },
-      { chapterId: "B3", spCode: "3.3.1", method: "Hasil Kerja Murid", date: "2026-05-14", note: "Poster perbandingan satelit geopegun & bukan geopegun." },
+      { chapterId: "B3", spCode: "3.3.1", method: "Hasil Kerja Murid", date: "2026-05-14", note: "Poster perbandingan satelit geopegun & bukan geopegun (MEASAT)." },
       { chapterId: "B4", spCode: "4.2.2", method: "Aktiviti Amali", date: "2026-06-10", note: "Amali menentukan muatan haba tentu blok aluminium." },
-      { chapterId: "B4", spCode: "4.4.2", method: "Ujian", date: "2026-06-24", note: "Ujian kefahaman Hukum Gas dan lengkung pemanasan." }
+      { chapterId: "B4", spCode: "4.4.2", method: "Ujian", date: "2026-06-24", note: "Ujian kefahaman Hukum Gas dan lengkung pemanasan." },
+      { chapterId: "B5", spCode: "5.3.1", method: "Pemerhatian", date: "2026-07-15", note: "Pemerhatian amali tangki riak bagi pantulan & pembiasan gelombang air." },
+      { chapterId: "B5", spCode: "5.6.1", method: "Aktiviti Amali", date: "2026-07-29", note: "Eksperimen interferens gelombang dan pengiraan λ = ax/D." },
+      { chapterId: "B6", spCode: "6.1.3", method: "Aktiviti Amali", date: "2026-08-19", note: "Eksperimen Hukum Snell menentukan indeks biasan blok kaca." },
+      { chapterId: "B6", spCode: "6.3.2", method: "Hasil Kerja Murid", date: "2026-09-02", note: "Folio gambar rajah sinar kanta cembung, cekung & aplikasi teleskop." }
     ];
 
-    assessmentPlan.forEach((plan, pIdx) => {
+    assessmentPlan.forEach((plan) => {
       students.forEach((st, sIdx) => {
         // Simulasikan beberapa murid tidak hadir amali tertentu (~4%) supaya amaran awal kelihatan realistik
-        if (plan.method === "Aktiviti Amali" && rand() < 0.045) {
+        if (plan.method === "Aktiviti Amali" && rand() < 0.04) {
           return;
         }
         let base = studentProfile[st.id];
-        // Bab 2 (Graf Gerakan) & Bab 4 (Haba) sedikit lebih mencabar dalam Fizik T4
+        // Bab 2 (Graf Gerakan), Bab 4 (Haba) & Bab 5 (Interferens) lazimnya lebih mencabar
         let difficultyShift = 0;
-        if (plan.spCode === "2.2.1" || plan.spCode === "4.4.2") {
+        if (plan.spCode === "2.2.1" || plan.spCode === "4.4.2" || plan.spCode === "5.6.1") {
           difficultyShift = rand() < 0.35 ? -1 : 0;
         }
-        // Variasi semula jadi +/- 1
+        // Simulasikan peningkatan beransur pada akhir tahun bagi sesetengah murid selepas intervensi
+        let growthShift = 0;
+        if ((plan.chapterId === "B5" || plan.chapterId === "B6") && rand() < 0.25) {
+          growthShift = 1;
+        }
         const jitterRoll = rand();
         let jitter = 0;
-        if (jitterRoll < 0.18) jitter = -1;
-        else if (jitterRoll > 0.80) jitter = 1;
+        if (jitterRoll < 0.16) jitter = -1;
+        else if (jitterRoll > 0.82) jitter = 1;
 
-        let tp = Math.max(1, Math.min(6, base + difficultyShift + jitter));
+        let tp = Math.max(1, Math.min(6, base + difficultyShift + growthShift + jitter));
         records.push({
           id: `REC-${String(recCounter++).padStart(4, "0")}`,
           studentId: st.id,
@@ -398,7 +426,7 @@ window.FIZIK_DATA = (function () {
           tp: tp,
           date: plan.date,
           note: plan.note,
-          photoData: ""
+          photoData: plan.withPhotoSample && sIdx < 6 ? sampleGraphSvg : ""
         });
       });
     });
@@ -407,55 +435,89 @@ window.FIZIK_DATA = (function () {
   }
 
   function createDemoInterventions(students, records) {
-    // Cari beberapa murid TP1-TP2 awal untuk contoh log tindakan susulan
-    const lowStudents = [];
-    const seen = new Set();
+    // Cari murid TP1-TP2, TP3-TP4 dan TP5-TP6 merentasi kedua-dua kelas 4 Sains 1 & 4 Sains 2
+    const lowList = [];
+    const midList = [];
+    const highList = [];
+    const seenLow = new Set();
+
     records.forEach((r) => {
-      if (r.tp <= 2 && !seen.has(r.studentId)) {
-        seen.add(r.studentId);
+      if (r.tp <= 2 && !seenLow.has(r.studentId)) {
+        seenLow.add(r.studentId);
         const st = students.find((s) => s.id === r.studentId);
-        if (st) lowStudents.push({ student: st, record: r });
+        if (st) lowList.push({ student: st, record: r });
       }
     });
 
+    students.forEach((st) => {
+      if (seenLow.has(st.id)) return;
+      const stRecs = records.filter((r) => r.studentId === st.id);
+      if (stRecs.length === 0) return;
+      const avg = stRecs.reduce((a, b) => a + b.tp, 0) / stRecs.length;
+      if (avg >= 4.7) highList.push(st);
+      else if (avg >= 3.0) midList.push(st);
+    });
+
     const sample = [];
-    if (lowStudents[0]) {
+    const addInt = (idx, st, chapterId, category, strategy, date, status, outcomeNote) => {
+      if (!st) return;
       sample.push({
-        id: "INT-001",
-        studentId: lowStudents[0].student.id,
-        chapterId: lowStudents[0].record.chapterId,
-        category: "Pemulihan",
-        strategy: "Bengkel mini membaca pita detik dan membezakan kecerunan graf s-t vs v-t menggunakan warna.",
-        date: "2026-04-18",
-        status: "Selesai",
-        outcomeNote: "Murid berjaya meningkatkan penguasaan daripada TP2 kepada TP3 dalam latihan susulan."
+        id: `INT-${String(idx).padStart(3, "0")}`,
+        studentId: st.id,
+        chapterId,
+        category,
+        strategy,
+        date,
+        status,
+        outcomeNote
       });
-    }
-    if (lowStudents[1]) {
-      sample.push({
-        id: "INT-002",
-        studentId: lowStudents[1].student.id,
-        chapterId: "B4",
-        category: "Pemulihan",
-        strategy: "Peta konsep pembezaan jelas antara Q = mcΔθ dan Q = ml serta bimbingan rakan sebaya.",
-        date: "2026-06-28",
-        status: "Sedang Dijalankan",
-        outcomeNote: "Dijadualkan semakan semula melalui kuiz pantas minggu hadapan."
-      });
-    }
-    if (students[0]) {
-      sample.push({
-        id: "INT-003",
-        studentId: students[0].id,
-        chapterId: "B2",
-        category: "Pengayaan",
-        strategy: "Projek STEM Mini: Reka bentuk pelindung 'Egg Drop Challenge' berasaskan pengurangan daya impuls.",
-        date: "2026-05-02",
-        status: "Selesai",
-        outcomeNote: "Murid menunjukkan pemahaman cemerlang (TP6) dan membentang model kepada kelas."
-      });
-    }
+    };
+
+    if (lowList[0]) addInt(1, lowList[0].student, "B2", "Pemulihan", "Bengkel mini membaca pita detik dan membezakan kecerunan graf s-t vs v-t menggunakan warna.", "2026-04-18", "Selesai", "Murid berjaya meningkatkan penguasaan daripada TP2 kepada TP3 dalam latihan susulan.");
+    if (lowList[1]) addInt(2, lowList[1].student, "B4", "Pemulihan", "Peta konsep pembezaan jelas antara Q = mcΔθ dan Q = ml serta bimbingan rakan sebaya.", "2026-06-28", "Selesai", "Murid memahami penggunaan unit Kelvin dan fasa perubahan haba pendam.");
+    if (lowList[2]) addInt(3, lowList[2].student, "B5", "Pemulihan", "Simulasi PhET 'Wave Interference' untuk melihat corak nod dan antinod secara interaktif.", "2026-08-03", "Sedang Dijalankan", "Latihan susulan pengiraan λ = ax/D dijadualkan minggu hadapan.");
+    if (lowList[3]) addInt(4, lowList[3].student, "B6", "Pemulihan", "Latihan 3 sinar utama kanta cembung menggunakan templat kertas graf berpandu.", "2026-09-05", "Dirancang", "Akan dilaksanakan semasa sesi kelas tambahan petang.");
+    if (lowList[4]) addInt(5, lowList[4].student, "B3", "Pemulihan", "Latihan pengendalian kalkulator saintifik bagi kuasa sepuluh (pemalar G = 6.67 x 10^-11).", "2026-05-11", "Selesai", "Ralat menaip notasi saintifik pada kalkulator berjaya diatasi.");
+    if (midList[0]) addInt(6, midList[0], "B2", "Pengukuhan", "Aktiviti stesen soalan graf gerakan linear dan penukaran graf s-t kepada v-t.", "2026-04-22", "Selesai", "Penguasaan meningkat daripada TP3 ke TP4 dalam ujian pengukuhan.");
+    if (midList[1]) addInt(7, midList[1], "B4", "Pengukuhan", "Analisis kesilapan lazim eksperimen muatan haba tentu (kehilangan haba ke persekitaran).", "2026-06-18", "Sedang Dijalankan", "Murid sedang melengkapkan laporan penambahbaikan amali.");
+    if (highList[0]) addInt(8, highList[0], "B2", "Pengayaan", "Projek STEM Mini: Reka bentuk pelindung 'Egg Drop Challenge' berasaskan pengurangan daya impuls.", "2026-05-02", "Selesai", "Murid mencapai TP6 dan membentangkan prototaip dengan cemerlang.");
+    if (highList[1]) addInt(9, highList[1], "B6", "Pengayaan", "Projek bina teleskop ringkas menggunakan dua kanta cembung dan kira kuasa pembesarannya.", "2026-09-08", "Sedang Dijalankan", "Prototaip teleskop berjaya memfokus imej jauh dengan jelas.");
+    if (highList[2]) addInt(10, highList[2], "B3", "Pengayaan", "Kajian kes satelit MEASAT & RazakSAT Malaysia beserta pengiraan laju orbit sebenar.", "2026-05-20", "Selesai", "Dijadikan pembentangan rujukan kepada rakan kelas 4 Sains 1 & 4 Sains 2.");
+
     return sample;
+  }
+
+  function createDemoFinalReports(students, records) {
+    // Sahkan 52 daripada 68 murid (26 setiap kelas) supaya paparan Pelaporan terus hidup,
+    // manakala 16 murid lagi dibiarkan "Belum Disahkan" untuk demo pengesahan langsung di depan pensyarah!
+    const reports = {};
+    students.forEach((st, idx) => {
+      const posInClass = idx % 34;
+      if (posInClass >= 26) return; // 8 murid terakhir setiap kelas (16 orang) belum disahkan untuk demo
+
+      const stRecs = records.filter((r) => r.studentId === st.id);
+      if (stRecs.length === 0) return;
+      const latestTp = stRecs[stRecs.length - 1].tp;
+      const firstName = st.name.split(" ")[0];
+      let comment = "";
+      if (latestTp <= 2) {
+        comment = `${firstName} masih memerlukan bimbingan berfokus dalam konsep asas dan kemahiran analisis Fizik. Intervensi pemulihan sedang giat dijalankan.`;
+      } else if (latestTp === 3) {
+        comment = `${firstName} dapat mengaplikasikan konsep asas Fizik dalam tugasan mudah dan amali berpandu. Disarankan memperbanyak latihan analisis graf.`;
+      } else if (latestTp === 4) {
+        comment = `${firstName} menunjukkan keupayaan menganalisis konsep Fizik dan menjalankan aktiviti amali makmal dengan baik serta konsisten.`;
+      } else if (latestTp === 5) {
+        comment = `${firstName} berkeupayaan menilai dan menyelesaikan masalah Fizik secara sistematik serta cekap dalam kemahiran manipulatif makmal.`;
+      } else {
+        comment = `${firstName} mencapai tahap penguasaan cemerlang (TP6), berdaya cipta dan mampu mengaplikasikan prinsip Fizik secara kreatif dalam situasi baharu.`;
+      }
+      reports[st.id] = {
+        tp: latestTp,
+        comment,
+        verified: true
+      };
+    });
+    return reports;
   }
 
   return {
@@ -464,6 +526,7 @@ window.FIZIK_DATA = (function () {
     CHAPTERS,
     createStudents,
     createDemoRecords,
-    createDemoInterventions
+    createDemoInterventions,
+    createDemoFinalReports
   };
 })();

@@ -93,10 +93,11 @@
             <span id="topbar-sync-label">💾 Mod Tempatan</span>
           </button>
           <button class="btn btn-primary btn-sm no-print" id="btn-jump-record">+ Rekod PBD Baharu</button>
-          <div class="teacher-chip">
-            <div class="teacher-avatar" id="teacher-avatar">CF</div>
-            <span id="teacher-name-label">Cikgu Farah (Fizik T4)</span>
+          <div class="teacher-chip" id="teacher-chip" title="Akaun guru aktif">
+            <div class="teacher-avatar" id="teacher-avatar">GF</div>
+            <span id="teacher-name-label">Guru Fizik (T4)</span>
           </div>
+          <button type="button" class="btn btn-outline btn-sm no-print" id="btn-topbar-logout" style="display:none;" title="Tukar akaun guru">🚪 Tukar Guru</button>
         </div>
       </header>
 
@@ -104,14 +105,14 @@
         <!-- Banner Persediaan Awal Cloud D1 Kosong -->
         <div class="cloud-banner no-print" id="cloud-empty-banner">
           <div>
-            <strong>☁️ Pangkalan Data Cloud D1 Baharu Sedia Digunakan!</strong>
+            <strong>☁️ Ruang Kerja PBD Peribadi Anda Sedia Digunakan!</strong>
             <div style="font-size:12.5px; color:var(--text-muted);">
-              Belum ada senarai murid dalam Cloud D1 anda. Anda boleh muatkan 68 murid contoh untuk demo atau tambah murid sebenar anda.
+              Akaun anda belum mempunyai senarai murid lagi. Anda boleh muatkan 68 murid contoh untuk demo atau tambah senarai murid kelas anda sendiri.
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-seed-cloud-demo">⚡ Muat Data Demo 68 Murid ke Cloud</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-goto-students">👥 Tambah Murid Sebenar</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-seed-cloud-demo">⚡ Muat Data Demo 68 Murid ke Akaun Saya</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-goto-students">👥 Tambah Murid Kelas Saya</button>
           </div>
         </div>
         <!-- =============================================================== -->
@@ -647,40 +648,69 @@
     </div>
   </div>
 
-  <!-- Skrin Log Masuk Guru (Mod Cloud Cloudflare Workers + D1) -->
+  <!-- Skrin Log Masuk & Daftar Berbilang Guru (Mod Cloud Cloudflare Workers + D1) -->
   <div class="auth-overlay" id="auth-overlay">
     <div class="auth-card">
       <div class="auth-brand">
         <div class="brand-icon">Fz</div>
         <div>
           <h2>FizikTrack PBD</h2>
-          <p>Akses Awan Bersepadu (Cloudflare Workers + D1)</p>
+          <p>Sistem PBD Berbilang Guru (Cloudflare Workers + D1)</p>
         </div>
+      </div>
+
+      <div class="subtabs" style="width:100%; display:flex;">
+        <button type="button" class="subtab-btn active" data-auth-tab="login" style="flex:1;">🔐 Log Masuk</button>
+        <button type="button" class="subtab-btn" data-auth-tab="register" style="flex:1;">✨ Daftar Guru Baharu</button>
       </div>
 
       <div class="auth-alert" id="auth-setup-alert" style="display:none;"></div>
       <div class="auth-error" id="auth-error"></div>
 
+      <!-- Borang Log Masuk -->
       <form id="form-login" style="display:flex; flex-direction:column; gap:12px;">
         <div class="form-field">
-          <label for="login-teacher-name">Nama Guru</label>
-          <input type="text" id="login-teacher-name" value="Cikgu Farah" required />
+          <label for="login-username">Username Guru</label>
+          <input type="text" id="login-username" placeholder="Contoh: amirul atau mia" required autocomplete="username" />
         </div>
         <div class="form-field">
-          <label for="login-pin">Kod Akses (PIN) Guru</label>
-          <input type="password" id="login-pin" placeholder="Masukkan PIN rahsia guru..." required autocomplete="current-password" />
+          <label for="login-password">Kata Laluan</label>
+          <input type="password" id="login-password" placeholder="Masukkan kata laluan akaun anda..." required autocomplete="current-password" />
         </div>
         <button type="submit" class="btn btn-primary" id="btn-login-submit" style="width:100%; padding:11px;">
-          🔐 Log Masuk & Segerak Data Cloud
+          🔐 Log Masuk ke Ruang Kerja Saya
+        </button>
+      </form>
+
+      <!-- Borang Daftar Guru Baharu -->
+      <form id="form-register" style="display:none; flex-direction:column; gap:11px;">
+        <div class="form-field">
+          <label for="reg-display-name">Nama Guru (Dipaparkan di Aplikasi)</label>
+          <input type="text" id="reg-display-name" placeholder="Contoh: Cikgu Amirul / Cikgu Mia" required />
+        </div>
+        <div class="form-field">
+          <label for="reg-username">Cipta Username (Tanpa Ruang)</label>
+          <input type="text" id="reg-username" placeholder="Contoh: amirul" required autocomplete="username" />
+        </div>
+        <div class="form-field">
+          <label for="reg-password">Cipta Kata Laluan Peribadi</label>
+          <input type="password" id="reg-password" placeholder="Minimum 4 aksara..." required autocomplete="new-password" />
+        </div>
+        <div class="form-field">
+          <label for="reg-school-code">Kod Akses Sekolah (TEACHER_PIN)</label>
+          <input type="password" id="reg-school-code" placeholder="Masukkan Kod Akses Sekolah..." required />
+        </div>
+        <button type="submit" class="btn btn-success" id="btn-register-submit" style="width:100%; padding:11px;">
+          ✨ Daftar Akaun Guru & Mula Guna
         </button>
       </form>
 
       <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
         <button type="button" class="btn btn-outline btn-sm" id="btn-use-local-preview" style="width:100%;">
-          Guna Mod Demo Tempatan Sahaja (Tanpa Sync Cloud)
+          Guna Mod Demo Tempatan Sahaja (Tanpa Akaun Cloud)
         </button>
         <div style="font-size:11.5px; color:var(--text-muted); text-align:center;">
-          Data murid dilindungi sesi berkod & disegerakkan masa nyata ke semua peranti guru.
+          Setiap guru mempunyai senarai murid, rekod PBD & pelaporan peribadi yang terasing dan disegerakkan ke semua peranti.
         </div>
       </div>
     </div>
