@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>FizikTrack PBD — Sistem Pengurusan PBD Fizik Tingkatan 4</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f2547" />
+  <meta name="theme-color" content="#15345b" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Latar Gelap Menu Sisi (Telefon & Tablet) -->
+    <!-- Latar Gelap Menu Sisi (Tablet) -->
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-    <!-- Sidebar Navigasi -->
+    <!-- Sidebar Navigasi (Desktop & Tablet Drawer) -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-row">
@@ -29,38 +29,50 @@
       <ul class="nav-list">
         <li class="nav-item">
           <button class="nav-btn active" data-view="dashboard">
-            <span class="nav-icon">📊</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </span>
             <span>Papan Pemuka</span>
             <span class="nav-badge" id="badge-risk">0</span>
           </button>
         </li>
         <li class="nav-item">
           <button class="nav-btn" data-view="record">
-            <span class="nav-icon">⚡</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
             <span>Perekodan Pantas</span>
           </button>
         </li>
         <li class="nav-item">
           <button class="nav-btn" data-view="transit">
-            <span class="nav-icon">📑</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/></svg>
+            </span>
             <span>Rekod Transit PBD</span>
           </button>
         </li>
         <li class="nav-item">
           <button class="nav-btn" data-view="intervention">
-            <span class="nav-icon">🎯</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+            </span>
             <span>Tindakan Susulan</span>
           </button>
         </li>
         <li class="nav-item">
           <button class="nav-btn" data-view="report">
-            <span class="nav-icon">📤</span>
-            <span>Pelaporan & Eksport</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+            </span>
+            <span>Pelaporan &amp; Eksport</span>
           </button>
         </li>
         <li class="nav-item">
           <button class="nav-btn" data-view="students">
-            <span class="nav-icon">👥</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
             <span>Urus Murid</span>
           </button>
         </li>
@@ -69,14 +81,14 @@
       <div class="sidebar-footer">
         <div class="status-pill" id="sidebar-sync-pill">
           <span class="status-dot"></span>
-          <span id="sidebar-sync-text">Storan Tempatan (Offline Ready)</span>
+          <span id="sidebar-sync-text">Storan Tempatan</span>
         </div>
         <div id="sidebar-meta-text">KSSM Fizik Tingkatan 4 • 68 Murid</div>
         <div class="sidebar-actions">
-          <button class="btn-sidebar" id="btn-backup-json" title="Simpan salinan data ke komputer">💾 Sandar</button>
-          <button class="btn-sidebar" id="btn-restore-json" title="Muat naik fail sandaran JSON">📂 Pulih</button>
-          <button class="btn-sidebar" id="btn-reset-demo" title="Tetap semula data contoh 68 murid">🔄 Reset Demo</button>
-          <button class="btn-sidebar" id="btn-logout" style="display:none;" title="Log keluar sesi cloud">🚪 Keluar</button>
+          <button class="btn-sidebar" id="btn-backup-json" title="Simpan salinan data ke komputer">Sandar</button>
+          <button class="btn-sidebar" id="btn-restore-json" title="Muat naik fail sandaran JSON">Pulih</button>
+          <button class="btn-sidebar" id="btn-reset-demo" title="Tetap semula data contoh 68 murid">Reset</button>
+          <button class="btn-sidebar" id="btn-logout" style="display:none;" title="Log keluar sesi cloud">Keluar</button>
         </div>
         <input type="file" id="input-restore-json" accept=".json" style="display:none" />
       </div>
@@ -86,22 +98,34 @@
     <div class="main-content">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="menu-toggle" id="menu-toggle" aria-label="Buka menu">☰</button>
+          <button class="menu-toggle" id="menu-toggle" aria-label="Buka menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <!-- Jenama Ringkas pada Telefon (Gaya Konsep Mudah Alih) -->
+          <div class="mobile-brand">
+            <div class="brand-icon-sm">Fz</div>
+            <div>
+              <strong>FizikTrack PBD</strong>
+              <small>Sistem Pengurusan Pentaksiran</small>
+            </div>
+          </div>
+          <!-- Tajuk Halaman pada Desktop & Tablet -->
           <div class="topbar-titles">
-            <h2 class="page-title" id="topbar-title">Papan Pemuka Analisis PBD</h2>
-            <p class="page-subtitle" id="topbar-subtitle">Analisis masa nyata penguasaan 68 murid Fizik Tingkatan 4</p>
+            <h2 class="page-title" id="topbar-title">Papan Pemuka</h2>
+            <p class="page-subtitle" id="topbar-subtitle">Pantau perkembangan penguasaan murid Fizik Tingkatan 4</p>
           </div>
         </div>
         <div class="topbar-right">
           <button type="button" class="sync-chip no-print" id="btn-sync-now" title="Klik untuk segerak data terkini daripada Cloud D1">
-            <span id="topbar-sync-label">💾 Mod Tempatan</span>
+            <span class="sync-dot"></span>
+            <span id="topbar-sync-label">Lokal</span>
           </button>
           <button class="btn btn-primary btn-sm no-print topbar-cta" id="btn-jump-record">+ Rekod PBD</button>
           <div class="teacher-chip" id="teacher-chip" title="Akaun guru aktif">
             <div class="teacher-avatar" id="teacher-avatar">GF</div>
             <span class="teacher-name-text" id="teacher-name-label">Guru Fizik (T4)</span>
           </div>
-          <button type="button" class="btn btn-outline btn-sm no-print topbar-logout" id="btn-topbar-logout" style="display:none;" title="Tukar akaun guru">🚪 Tukar Guru</button>
+          <button type="button" class="btn btn-outline btn-sm no-print topbar-logout" id="btn-topbar-logout" style="display:none;" title="Tukar akaun guru">Tukar Guru</button>
         </div>
       </header>
 
@@ -109,38 +133,62 @@
         <!-- Banner Persediaan Awal Cloud D1 Kosong -->
         <div class="cloud-banner no-print" id="cloud-empty-banner">
           <div>
-            <strong>☁️ Ruang Kerja PBD Peribadi Anda Sedia Digunakan!</strong>
-            <div style="font-size:12.5px; color:var(--text-muted);">
-              Akaun anda belum mempunyai senarai murid lagi. Anda boleh muatkan 68 murid contoh untuk demo atau tambah senarai murid kelas anda sendiri.
+            <strong>Ruang Kerja PBD Peribadi Anda Sedia Digunakan</strong>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">
+              Akaun anda belum mempunyai senarai murid lagi. Muatkan 68 murid contoh untuk demo atau tambah senarai murid kelas anda sendiri.
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-seed-cloud-demo">⚡ Muat Data Demo 68 Murid ke Akaun Saya</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-goto-students">👥 Tambah Murid Kelas Saya</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-seed-cloud-demo">Muat Data Demo 68 Murid</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-goto-students">Tambah Murid Kelas Saya</button>
           </div>
         </div>
+
         <!-- =============================================================== -->
         <!-- MODUL 0 / OUTPUT 2: PAPAN PEMUKA ANALISIS MASA NYATA             -->
         <!-- =============================================================== -->
         <section class="view-section active" id="view-dashboard">
-          <div class="filter-bar">
+          <div class="page-hero">
+            <div class="eyebrow">Ringkasan keseluruhan</div>
+            <div class="hero-row">
+              <h1 class="hero-heading">Papan Pemuka</h1>
+              <span class="pill-badge">Fizik T4</span>
+            </div>
+            <p class="hero-sub">Pantau perkembangan penguasaan murid Fizik Tingkatan 4 secara masa nyata.</p>
+          </div>
+
+          <div class="filter-bar filter-2col">
             <div class="filter-group">
-              <label for="dash-class">Kelas:</label>
+              <label for="dash-class">KELAS</label>
               <select id="dash-class">
-                <option value="ALL">Semua Kelas (68 Murid)</option>
-                <option value="4 Sains 1">4 Sains 1 (34 Murid)</option>
-                <option value="4 Sains 2">4 Sains 2 (34 Murid)</option>
+                <option value="ALL">Semua Kelas</option>
               </select>
             </div>
             <div class="filter-group">
-              <label for="dash-chapter">Bab Fizik T4:</label>
+              <label for="dash-chapter">TOPIK / BAB</label>
               <select id="dash-chapter">
-                <option value="ALL">Semua Bab (Bab 1 – Bab 6)</option>
+                <option value="ALL">Semua Bab (Bab 1 – 6)</option>
               </select>
             </div>
           </div>
 
+          <div class="sec-head">
+            <h3>Gambaran keseluruhan</h3>
+            <button type="button" class="text-link no-print" id="btn-dash-to-transit">Lihat transit &rarr;</button>
+          </div>
           <div class="kpi-grid" id="dashboard-kpis"></div>
+
+          <!-- Kotak Perhatian Guru (Gaya Konsep) -->
+          <div class="attention-card" id="dashboard-attention-card" style="display:none;">
+            <div class="attention-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <strong id="attention-title">Perhatian guru</strong>
+              <p id="attention-desc">Semak keperluan pemulihan dan rancang tindakan susulan.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-attention-action">Urus</button>
+          </div>
 
           <div class="grid-2">
             <div class="card">
@@ -169,7 +217,7 @@
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Kepelbagaian 5 Kaedah Eviden Pentaksiran</h3>
-                  <p class="card-desc">Memastikan keseimbangan latihan, ujian, pemerhatian, amali & hasil kerja</p>
+                  <p class="card-desc">Keseimbangan latihan, ujian, pemerhatian, amali &amp; hasil kerja</p>
                 </div>
               </div>
               <div class="bar-chart" id="chart-method"></div>
@@ -181,7 +229,7 @@
                   <h3 class="card-title">Senarai Amaran Awal (Murid TP1 – TP2)</h3>
                   <p class="card-desc">Murid yang memerlukan tindakan susulan pemulihan segera</p>
                 </div>
-                <button class="btn btn-outline btn-sm" id="btn-go-interventions">Urus Intervensi →</button>
+                <button class="btn btn-outline btn-sm" id="btn-go-interventions">Urus Intervensi &rarr;</button>
               </div>
               <div class="table-wrap" style="max-height: 290px; overflow-y: auto;">
                 <table>
@@ -189,7 +237,7 @@
                     <tr>
                       <th>Nama Murid</th>
                       <th>Kelas</th>
-                      <th>Bab / SP Lemah</th>
+                      <th>Bab / SP</th>
                       <th>TP</th>
                       <th>Tindakan</th>
                     </tr>
@@ -205,9 +253,24 @@
         <!-- MODUL 1 (INPUT TUNGGAL): PEREKODAN PANTAS & BERKELOMPOK          -->
         <!-- =============================================================== -->
         <section class="view-section" id="view-record">
+          <div class="page-hero">
+            <div class="eyebrow">Input pentaksiran</div>
+            <div class="hero-row">
+              <h1 class="hero-heading">Perekodan Pantas</h1>
+              <span class="pill-badge">Sekali Rekod</span>
+            </div>
+            <p class="hero-sub">Rekod sekali sahaja — Rekod Transit, Papan Pemuka &amp; Pelaporan dikemas kini automatik.</p>
+          </div>
+
           <div class="subtabs">
-            <button class="subtab-btn active" data-rec-tab="single">📱 Mod Makmal / Individu (Quick-Log)</button>
-            <button class="subtab-btn" data-rec-tab="batch">📋 Mod Berkelompok Kelas (Batch Entry)</button>
+            <button class="subtab-btn active" data-rec-tab="single">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Individu / Makmal</span>
+            </button>
+            <button class="subtab-btn" data-rec-tab="batch">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Berkelompok (Kelas)</span>
+            </button>
           </div>
 
           <!-- Mod Individu -->
@@ -215,9 +278,10 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Perekodan Pantas Semasa PdP / Aktiviti Amali</h3>
-                  <p class="card-desc">Rekod sekali sahaja — Rekod Transit, Papan Pemuka Analisis & Pelaporan dikemas kini automatik</p>
+                  <h3 class="card-title">Maklumat Murid &amp; Eviden</h3>
+                  <p class="card-desc">Sesuai digunakan di makmal Fizik atau bilik darjah</p>
                 </div>
+                <span class="pill-badge">Quick-Log</span>
               </div>
 
               <form id="form-quick-log" class="form-grid">
@@ -225,8 +289,6 @@
                   <label for="ql-class">Kelas</label>
                   <select id="ql-class">
                     <option value="ALL">Semua Kelas</option>
-                    <option value="4 Sains 1">4 Sains 1</option>
-                    <option value="4 Sains 2">4 Sains 2</option>
                   </select>
                 </div>
 
@@ -251,7 +313,7 @@
                 </div>
 
                 <div class="form-field">
-                  <label for="ql-photo">Lampiran Foto Eviden (Pilihan — Amali / Hasil Kerja)</label>
+                  <label for="ql-photo">Lampiran Foto Eviden <span class="opt-label">(pilihan)</span></label>
                   <input type="file" id="ql-photo" accept="image/*" />
                 </div>
 
@@ -261,7 +323,7 @@
                 </div>
 
                 <div class="form-field full">
-                  <label>Tahap Penguasaan (Ketik untuk Pilih TP1 – TP6)</label>
+                  <label>Tahap Penguasaan (Ketik TP1 – TP6)</label>
                   <div class="tp-selector" id="ql-tp-selector"></div>
                 </div>
 
@@ -272,13 +334,13 @@
                 </div>
 
                 <div class="form-field full">
-                  <label for="ql-note">Catatan Pemerhatian / Maklum Balas Guru (Pilihan)</label>
-                  <textarea id="ql-note" rows="2" placeholder="Contoh: Murid cekap mengendalikan jangka masa detik tetapi perlu bimbingan melukis garisan penyuaian terbaik."></textarea>
+                  <label for="ql-note">Catatan Pemerhatian / Maklum Balas <span class="opt-label">(pilihan)</span></label>
+                  <textarea id="ql-note" rows="2" placeholder="Contoh: Murid cekap mengendalikan jangka masa detik tetapi perlu bimbingan melukis graf."></textarea>
                 </div>
 
-                <div class="form-field full" style="flex-direction: row; justify-content: flex-end; gap: 10px;">
+                <div class="form-field full form-actions-row">
                   <button type="reset" class="btn btn-outline" id="btn-ql-reset">Set Semula</button>
-                  <button type="submit" class="btn btn-primary">💾 Simpan Rekod PBD</button>
+                  <button type="submit" class="btn btn-primary">Simpan Rekod PBD</button>
                 </div>
               </form>
             </div>
@@ -289,18 +351,16 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Perekodan Berkelompok Satu Kelas (34 Murid Sekali Gus)</h3>
+                  <h3 class="card-title">Perekodan Berkelompok Satu Kelas</h3>
                   <p class="card-desc">Sesuai selepas menyemak buku latihan, ujian topikal, atau laporan amali kelas</p>
                 </div>
+                <span class="pill-badge">Batch Entry</span>
               </div>
 
               <div class="form-grid" style="margin-bottom: 14px;">
                 <div class="form-field">
                   <label for="bt-class">Pilih Kelas</label>
-                  <select id="bt-class">
-                    <option value="4 Sains 1">4 Sains 1 (34 Murid)</option>
-                    <option value="4 Sains 2">4 Sains 2 (34 Murid)</option>
-                  </select>
+                  <select id="bt-class"></select>
                 </div>
                 <div class="form-field">
                   <label for="bt-date">Tarikh</label>
@@ -324,24 +384,24 @@
                 </div>
               </div>
 
-              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <span style="font-size:12.5px; font-weight:600; color:var(--text-muted);">Isi pantas semua murid:</span>
-                  <button type="button" class="btn btn-outline btn-sm" data-fill-tp="3">Semua TP3</button>
-                  <button type="button" class="btn btn-outline btn-sm" data-fill-tp="4">Semua TP4</button>
-                  <button type="button" class="btn btn-outline btn-sm" data-fill-tp="5">Semua TP5</button>
-                  <button type="button" class="btn btn-outline btn-sm" data-fill-tp="0">Kosongkan</button>
+              <div class="batch-toolbar">
+                <div class="batch-quick-fills">
+                  <span style="font-size:12px; font-weight:700; color:var(--text-muted);">Isi pantas:</span>
+                  <button type="button" class="btn btn-outline btn-sm" data-fill-tp="3">TP3</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-fill-tp="4">TP4</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-fill-tp="5">TP5</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-fill-tp="0">Kosong</button>
                 </div>
-                <button type="button" class="btn btn-success" id="btn-save-batch">💾 Simpan Semua Rekod Dipilih</button>
+                <button type="button" class="btn btn-success" id="btn-save-batch">Simpan Semua Rekod Dipilih</button>
               </div>
 
               <div class="table-wrap" style="max-height: 440px; overflow-y: auto;">
                 <table>
                   <thead>
                     <tr>
-                      <th style="width:45px;">Bil</th>
+                      <th style="width:40px;">Bil</th>
                       <th>Nama Murid</th>
-                      <th>Pilih TP (Kosong = Tidak Hadir / Langkau)</th>
+                      <th>Pilih TP (Kosong = Langkau)</th>
                     </tr>
                   </thead>
                   <tbody id="batch-table-body"></tbody>
@@ -355,7 +415,7 @@
             <div class="card-header">
               <div>
                 <h3 class="card-title">Log Rekod Pentaksiran Terkini</h3>
-                <p class="card-desc">Paparan 30 entri terkini yang direkodkan dalam pangkalan data induk</p>
+                <p class="card-desc">Paparan 30 entri terkini dalam pangkalan data anda</p>
               </div>
               <input type="search" id="recent-search" placeholder="Cari nama murid / SP..." />
             </div>
@@ -366,7 +426,7 @@
                     <th>Tarikh</th>
                     <th>Nama Murid</th>
                     <th>Kelas</th>
-                    <th>Bab & SP</th>
+                    <th>Bab &amp; SP</th>
                     <th>Kaedah</th>
                     <th>TP</th>
                     <th>Catatan / Eviden</th>
@@ -383,41 +443,69 @@
         <!-- MODUL 2 (OUTPUT 1): REKOD TRANSIT PBD AUTOMATIK                 -->
         <!-- =============================================================== -->
         <section class="view-section" id="view-transit">
-          <div class="filter-bar">
-            <div class="filter-group">
-              <label for="tr-class">Kelas:</label>
-              <select id="tr-class">
-                <option value="ALL">Semua Kelas (68 Murid)</option>
-                <option value="4 Sains 1">4 Sains 1</option>
-                <option value="4 Sains 2">4 Sains 2</option>
-              </select>
+          <div class="page-hero">
+            <div class="eyebrow">Pemantauan perkembangan</div>
+            <div class="hero-row">
+              <h1 class="hero-heading">Rekod Transit</h1>
+              <span class="pill-badge" id="transit-count-pill">0 murid</span>
             </div>
-            <div class="filter-group">
-              <label for="tr-scope">Paparan Lajur:</label>
-              <select id="tr-scope">
-                <option value="CHAPTERS">Ringkasan 6 Bab (Bab 1 – Bab 6)</option>
-              </select>
-            </div>
-            <div class="filter-group" style="flex:1; min-width:180px;">
-              <input type="search" id="tr-search" placeholder="Cari nama murid..." style="width:100%;" />
-            </div>
-            <button class="btn btn-outline btn-sm no-print" id="btn-export-transit-csv">⬇️ Eksport CSV</button>
-            <button class="btn btn-primary btn-sm no-print" onclick="window.print()">🖨️ Cetak Transit</button>
+            <p class="hero-sub">Jejak penguasaan murid mengikut 6 bab atau perincian Standard Pembelajaran.</p>
           </div>
 
-          <div class="card">
+          <div class="filter-bar">
+            <div class="filter-group" style="flex:1 1 220px;">
+              <label for="tr-search">CARI MURID</label>
+              <input type="search" id="tr-search" placeholder="Taip nama murid..." />
+            </div>
+            <div class="filter-pair">
+              <div class="filter-group">
+                <label for="tr-class">KELAS</label>
+                <select id="tr-class">
+                  <option value="ALL">Semua Kelas</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="tr-scope">PAPARAN LAJUR</label>
+                <select id="tr-scope">
+                  <option value="CHAPTERS">Ringkasan 6 Bab</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-actions no-print">
+              <div class="view-mode-toggle" id="transit-view-toggle">
+                <button type="button" class="vmt-btn active" data-tr-mode="auto">Senarai</button>
+                <button type="button" class="vmt-btn" data-tr-mode="matrix">Matriks</button>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-export-transit-csv">Eksport CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="window.print()">Cetak</button>
+            </div>
+          </div>
+
+          <!-- Paparan Kad Murid Kemas untuk Telefon (Klik untuk Profil Penuh 6 Bab) -->
+          <div class="card transit-cards-panel" id="transit-cards-panel">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Matriks Rekod Transit PBD (Dijana Automatik)</h3>
-                <p class="card-desc">Klik mana-mana nama murid atau lencana TP untuk melihat sejarah lengkap bukti pentaksiran individu</p>
+                <h3 class="card-title">Senarai Murid</h3>
+                <p class="card-desc">Ketik nama murid untuk lihat perincian 6 bab &amp; sejarah eviden</p>
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px;">
+            </div>
+            <div class="student-list" id="transit-cards-list"></div>
+          </div>
+
+          <!-- Paparan Matriks Jadual (Desktop/Tablet atau bila pilih Matriks di Telefon) -->
+          <div class="card transit-matrix-panel" id="transit-matrix-panel">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Matriks Rekod Transit PBD</h3>
+                <p class="card-desc">Klik mana-mana nama murid atau lencana TP untuk melihat sejarah bukti individu</p>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:11.5px;">
                 <span class="tp-badge tp-low">TP1–TP2 Pemulihan</span>
                 <span class="tp-badge tp-mid">TP3–TP4 Pengukuhan</span>
                 <span class="tp-badge tp-high">TP5–TP6 Pengayaan</span>
               </div>
             </div>
-      <div class="table-scroll-hint no-print">← Leret jadual ke kiri / kanan untuk lihat semua lajur →</div>
+            <div class="table-scroll-hint no-print">&larr; Leret jadual ke kiri / kanan untuk lihat semua bab &rarr;</div>
             <div class="table-wrap transit-table-wrap">
               <table id="transit-table">
                 <thead id="transit-thead"></thead>
@@ -431,9 +519,18 @@
         <!-- MODUL 3: TINDAKAN SUSULAN & BANK INTERVENSI FIZIK T4            -->
         <!-- =============================================================== -->
         <section class="view-section" id="view-intervention">
+          <div class="page-hero">
+            <div class="eyebrow">Intervensi pembelajaran</div>
+            <div class="hero-row">
+              <h1 class="hero-heading">Tindakan Susulan</h1>
+              <span class="pill-badge">Bank Strategi</span>
+            </div>
+            <p class="hero-sub">Cadangan aktiviti pengajaran terbeza berdasarkan tahap penguasaan murid.</p>
+          </div>
+
           <div class="filter-bar">
-            <div class="filter-group">
-              <label for="int-chapter-guide">Pilih Bab untuk Cadangan Strategi Pengajaran Terbeza:</label>
+            <div class="filter-group" style="width:100%;">
+              <label for="int-chapter-guide">PILIH BAB UNTUK CADANGAN INTERVENSI</label>
               <select id="int-chapter-guide"></select>
             </div>
           </div>
@@ -445,7 +542,7 @@
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Rekod Pelan Tindakan Susulan Baharu</h3>
-                  <p class="card-desc">Catat intervensi pemulihan, pengukuhan atau pengayaan untuk memantau impak pembelajaran</p>
+                  <p class="card-desc">Catat intervensi pemulihan, pengukuhan atau pengayaan</p>
                 </div>
               </div>
               <form id="form-intervention" class="form-grid">
@@ -475,14 +572,14 @@
                 </div>
                 <div class="form-field full">
                   <label for="int-strategy">Strategi / Aktiviti Tindakan Susulan</label>
-                  <textarea id="int-strategy" rows="2" required placeholder="Pilih daripada cadangan di atas atau tulis strategi khusus..."></textarea>
+                  <textarea id="int-strategy" rows="2" required placeholder="Klik butang Guna di atas atau tulis strategi khusus..."></textarea>
                 </div>
                 <div class="form-field full">
-                  <label for="int-outcome">Catatan Impak / Perkembangan Murid (Pilihan)</label>
+                  <label for="int-outcome">Catatan Impak / Perkembangan Murid <span class="opt-label">(pilihan)</span></label>
                   <input type="text" id="int-outcome" placeholder="Contoh: Murid menunjukkan peningkatan dalam latihan susulan." />
                 </div>
-                <div class="form-field full" style="flex-direction:row; justify-content:flex-end;">
-                  <button type="submit" class="btn btn-primary">💾 Simpan Log Tindakan Susulan</button>
+                <div class="form-field full form-actions-row">
+                  <button type="submit" class="btn btn-primary">Simpan Log Tindakan Susulan</button>
                 </div>
               </form>
             </div>
@@ -491,14 +588,14 @@
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Log Rekod Tindakan Susulan</h3>
-                  <p class="card-desc">Jejak intervensi yang telah dirancang dan dilaksanakan bagi 68 murid</p>
+                  <p class="card-desc">Jejak intervensi yang telah dirancang dan dilaksanakan</p>
                 </div>
               </div>
               <div class="table-wrap" style="max-height: 400px; overflow-y: auto;">
                 <table>
                   <thead>
                     <tr>
-                      <th>Murid & Bab</th>
+                      <th>Murid &amp; Bab</th>
                       <th>Strategi</th>
                       <th>Status</th>
                       <th>Tindakan</th>
@@ -515,45 +612,52 @@
         <!-- MODUL 4 (OUTPUT 3): PERTIMBANGAN PROFESIONAL & EKSPORT SEKOLAH  -->
         <!-- =============================================================== -->
         <section class="view-section" id="view-report">
+          <div class="page-hero">
+            <div class="eyebrow">Pelaporan rasmi PBD</div>
+            <div class="hero-row">
+              <h1 class="hero-heading">Pelaporan &amp; Eksport</h1>
+              <span class="pill-badge">SPPB / IDME</span>
+            </div>
+            <p class="hero-sub">Semak profil bukti dan sahkan TP keseluruhan mengikut pertimbangan profesional guru.</p>
+          </div>
+
           <div class="filter-bar">
             <div class="filter-group">
-              <label for="rep-class">Kelas:</label>
+              <label for="rep-class">KELAS</label>
               <select id="rep-class">
-                <option value="ALL">Semua Kelas (68 Murid)</option>
-                <option value="4 Sains 1">4 Sains 1 (34 Murid)</option>
-                <option value="4 Sains 2">4 Sains 2 (34 Murid)</option>
+                <option value="ALL">Semua Kelas</option>
               </select>
             </div>
-            <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-              <button class="btn btn-outline btn-sm" id="btn-auto-suggest-tp">✨ Cadang TP & Ulasan Automatik</button>
-              <button class="btn btn-outline btn-sm" id="btn-copy-report">📋 Salin Jadual (Google Sheets / Excel)</button>
-              <button class="btn btn-success btn-sm" id="btn-export-report-csv">⬇️ Eksport CSV (Format SPPB/IDME)</button>
-              <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Cetak Pelaporan</button>
+            <div class="report-actions-grid no-print">
+              <button class="btn btn-outline btn-sm" id="btn-auto-suggest-tp">Cadang TP &amp; Ulasan</button>
+              <button class="btn btn-outline btn-sm" id="btn-copy-report">Salin Jadual</button>
+              <button class="btn btn-success btn-sm" id="btn-export-report-csv">Eksport CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="window.print()">Cetak</button>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Penyelaras Pertimbangan Profesional & Pelaporan PBD</h3>
+                <h3 class="card-title">Penyelaras Pertimbangan Profesional</h3>
                 <p class="card-desc">
-                  Sistem memaparkan ringkasan bukti (bilangan eviden, kepelbagaian instrumen & trend) sebagai sokongan keputusan.
-                  <strong>Guru kekal berkuasa penuh</strong> mengesahkan TP Keseluruhan mengikut pertimbangan profesional KPM.
+                  <strong>Guru kekal berkuasa penuh</strong> mengesahkan TP Keseluruhan berdasarkan profil bukti murid.
                 </p>
               </div>
-              <div id="report-verify-summary" style="font-size:13px; font-weight:700; color:var(--primary);"></div>
+              <div id="report-verify-summary" class="pill-badge"></div>
             </div>
 
+            <div class="table-scroll-hint no-print">&larr; Leret jadual ke kiri / kanan untuk menyunting TP &amp; ulasan &rarr;</div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
                     <th style="width:40px;">Bil</th>
-                    <th>Nama Murid & ID</th>
+                    <th>Nama Murid &amp; ID</th>
                     <th>Kelas</th>
                     <th>Profil Bukti</th>
-                    <th>Mod / Terkini</th>
-                    <th>TP Keseluruhan (Guru)</th>
+                    <th>Mod / Kini</th>
+                    <th>TP Akhir</th>
                     <th>Ulasan Deskriptif (Sedia Salin)</th>
                     <th class="no-print">Pengesahan</th>
                   </tr>
@@ -568,6 +672,15 @@
         <!-- MODUL 5: URUS SENARAI MURID (TAMBAH / IMPORT PUKAL / PADAM)      -->
         <!-- =============================================================== -->
         <section class="view-section" id="view-students">
+          <div class="page-hero">
+            <div class="eyebrow">Pengurusan kelas</div>
+            <div class="hero-row">
+              <h1 class="hero-heading">Urus Murid</h1>
+              <span class="pill-badge"><span id="students-total-count">0</span> murid</span>
+            </div>
+            <p class="hero-sub">Tambah murid, cipta kelas baharu, atau import pukal senarai nama daripada Excel.</p>
+          </div>
+
           <div class="grid-2">
             <div class="card">
               <div class="card-header">
@@ -586,10 +699,10 @@
                   <input type="text" id="st-kelas" required value="4 Sains 1" placeholder="Contoh: 4 Sains 1" />
                 </div>
                 <div class="form-field">
-                  <label for="st-ic">No. KP / ID Sekolah (Pilihan)</label>
+                  <label for="st-ic">No. KP / ID Sekolah <span class="opt-label">(pilihan)</span></label>
                   <input type="text" id="st-ic" placeholder="Contoh: 100512-10-5123" />
                 </div>
-                <div class="form-field full" style="flex-direction:row; justify-content:flex-end;">
+                <div class="form-field full form-actions-row">
                   <button type="submit" class="btn btn-primary">+ Tambah Murid</button>
                 </div>
               </form>
@@ -598,8 +711,8 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Import Pukal Senarai Murid (Salin dari Excel)</h3>
-                  <p class="card-desc">Tampal senarai nama (satu nama satu baris) untuk masukkan satu kelas sekaligus</p>
+                  <h3 class="card-title">Import Pukal Senarai Murid (Excel)</h3>
+                  <p class="card-desc">Tampal senarai nama (satu nama setiap baris)</p>
                 </div>
               </div>
               <form id="form-bulk-students" class="form-grid">
@@ -611,8 +724,8 @@
                   <label for="bulk-names">Senarai Nama Murid (Satu Nama Setiap Baris)</label>
                   <textarea id="bulk-names" rows="4" required placeholder="Aiman Hakim bin Roslan&#10;Aina Sofea binti Azman&#10;Chan Wei Ming"></textarea>
                 </div>
-                <div class="form-field full" style="flex-direction:row; justify-content:flex-end;">
-                  <button type="submit" class="btn btn-success">📥 Import Semua Murid</button>
+                <div class="form-field full form-actions-row">
+                  <button type="submit" class="btn btn-success">Import Semua Murid</button>
                 </div>
               </form>
             </div>
@@ -621,14 +734,14 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Senarai Murid Berdaftar (<span id="students-total-count">0</span> Orang)</h3>
-                <p class="card-desc">Sebarang perubahan akan disegerakkan ke semua modul dan peranti secara automatik</p>
+                <h3 class="card-title">Senarai Murid Berdaftar</h3>
+                <p class="card-desc">Perubahan disegerakkan secara automatik ke semua peranti anda</p>
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <div class="filter-pair" style="max-width:420px;">
                 <select id="st-filter-class">
                   <option value="ALL">Semua Kelas</option>
                 </select>
-                <input type="search" id="st-search" placeholder="Cari nama / ID murid..." />
+                <input type="search" id="st-search" placeholder="Cari nama / ID..." />
               </div>
             </div>
             <div class="table-wrap" style="max-height: 460px; overflow-y: auto;">
@@ -640,13 +753,80 @@
                     <th>Nama Murid</th>
                     <th>Kelas</th>
                     <th>No. KP / Rujukan</th>
-                    <th>Bil. Eviden</th>
+                    <th>Eviden</th>
                     <th>Tindakan</th>
                   </tr>
                 </thead>
                 <tbody id="students-table-body"></tbody>
               </table>
             </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- MODUL 6: HALAMAN MENU PENGURUSAN KHAS TELEFON (GAYA KONSEP)      -->
+        <!-- =============================================================== -->
+        <section class="view-section" id="view-menu">
+          <div class="page-hero">
+            <div class="eyebrow">Tetapan &amp; pengurusan</div>
+            <h1 class="hero-heading">Menu</h1>
+            <p class="hero-sub">Akses pengurusan murid, pelaporan rasmi, sandaran dan akaun guru.</p>
+          </div>
+
+          <div class="card menu-list-card">
+            <button type="button" class="menu-row-btn" data-menu-nav="students">
+              <span class="menu-row-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Urus Murid &amp; Kelas</strong><small>Tambah murid atau import pukal dari Excel</small></span>
+              <span class="menu-row-arrow">&rsaquo;</span>
+            </button>
+
+            <button type="button" class="menu-row-btn" data-menu-nav="report">
+              <span class="menu-row-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Pelaporan &amp; Eksport SPPB/IDME</strong><small>Sahkan TP keseluruhan &amp; muat turun CSV</small></span>
+              <span class="menu-row-arrow">&rsaquo;</span>
+            </button>
+
+            <button type="button" class="menu-row-btn" id="menu-btn-backup">
+              <span class="menu-row-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Sandar Data (JSON)</strong><small>Simpan salinan penuh data ke peranti / Google Drive</small></span>
+              <span class="menu-row-arrow">&rsaquo;</span>
+            </button>
+
+            <button type="button" class="menu-row-btn" id="menu-btn-restore">
+              <span class="menu-row-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Pulih Data (JSON)</strong><small>Muat naik semula fail sandaran sedia ada</small></span>
+              <span class="menu-row-arrow">&rsaquo;</span>
+            </button>
+
+            <button type="button" class="menu-row-btn" id="menu-btn-reset">
+              <span class="menu-row-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Muat / Reset Data Demo 68 Murid</strong><small>Isi 2 kelas Fizik T4 contoh (Bab 1 – Bab 6)</small></span>
+              <span class="menu-row-arrow">&rsaquo;</span>
+            </button>
+
+            <button type="button" class="menu-row-btn danger-row" id="menu-btn-logout" style="display:none;">
+              <span class="menu-row-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Tukar Guru / Log Keluar</strong><small>Log keluar daripada akaun semasa dengan selamat</small></span>
+              <span class="menu-row-arrow">&rsaquo;</span>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="eyebrow">Status sistem &amp; akaun</div>
+            <div id="menu-status-title" style="font-size:15px; font-weight:750; margin-top:6px; color:var(--navy);">Cloud D1 Aktif</div>
+            <p id="menu-status-desc" class="hero-sub" style="margin-top:4px;">Data disegerakkan secara automatik merentasi telefon pintar, tablet dan komputer riba.</p>
           </div>
         </section>
       </main>
@@ -665,9 +845,9 @@
       </div>
 
       <div class="subtabs" style="width:100%; display:flex;">
-        <button type="button" class="subtab-btn active" data-auth-tab="login" style="flex:1; padding:8px 8px; font-size:12.5px;">🔐 Log Masuk</button>
-        <button type="button" class="subtab-btn" data-auth-tab="register" style="flex:1; padding:8px 8px; font-size:12.5px;">✨ Daftar Guru</button>
-        <button type="button" class="subtab-btn" data-auth-tab="recover" style="flex:1; padding:8px 8px; font-size:12.5px;">🔑 Lupa ID/PIN</button>
+        <button type="button" class="subtab-btn active" data-auth-tab="login" style="flex:1; padding:8px 6px; font-size:12.5px;">Log Masuk</button>
+        <button type="button" class="subtab-btn" data-auth-tab="register" style="flex:1; padding:8px 6px; font-size:12.5px;">Daftar Guru</button>
+        <button type="button" class="subtab-btn" data-auth-tab="recover" style="flex:1; padding:8px 6px; font-size:12.5px;">Lupa ID/PIN</button>
       </div>
 
       <div class="auth-alert" id="auth-setup-alert" style="display:none;"></div>
@@ -685,7 +865,7 @@
           <input type="password" id="login-password" placeholder="Masukkan kata laluan akaun anda..." required autocomplete="current-password" />
         </div>
         <button type="submit" class="btn btn-primary" id="btn-login-submit" style="width:100%; padding:11px;">
-          🔐 Log Masuk ke Ruang Kerja Saya
+          Log Masuk ke Ruang Kerja Saya
         </button>
       </form>
 
@@ -708,7 +888,7 @@
           <input type="password" id="reg-school-code" placeholder="Masukkan Kod Akses Sekolah..." required />
         </div>
         <button type="submit" class="btn btn-success" id="btn-register-submit" style="width:100%; padding:11px;">
-          ✨ Daftar Akaun Guru & Mula Guna
+          Daftar Akaun Guru &amp; Mula Guna
         </button>
       </form>
 
@@ -718,7 +898,7 @@
           <label for="rec-school-code">1. Sahkan Kod Akses Sekolah (TEACHER_PIN)</label>
           <div style="display:flex; gap:6px;">
             <input type="password" id="rec-school-code" placeholder="Masukkan Kod Akses Sekolah..." style="flex:1;" />
-            <button type="button" class="btn btn-outline btn-sm" id="btn-lookup-users">🔍 Semak ID</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-lookup-users">Semak ID</button>
           </div>
         </div>
         <div id="rec-users-list" style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; font-size:12.5px;"></div>
@@ -733,7 +913,7 @@
             <input type="password" id="rec-new-password" placeholder="Minimum 4 aksara..." required />
           </div>
           <button type="submit" class="btn btn-primary" id="btn-reset-pw-submit" style="width:100%; padding:10px;">
-            🔑 Tetap Semula Kata Laluan
+            Tetap Semula Kata Laluan
           </button>
         </form>
       </div>
@@ -743,7 +923,7 @@
           Guna Mod Demo Tempatan Sahaja (Tanpa Akaun Cloud)
         </button>
         <div style="font-size:11.5px; color:var(--text-muted); text-align:center;">
-          Setiap guru mempunyai senarai murid, rekod PBD & pelaporan peribadi yang terasing dan disegerakkan ke semua peranti.
+          Setiap guru mempunyai senarai murid, rekod PBD &amp; pelaporan peribadi yang terasing dan disegerakkan ke semua peranti.
         </div>
       </div>
     </div>
@@ -763,26 +943,36 @@
     </div>
   </div>
 
-  <!-- Bar Navigasi Bawah Khusus Telefon Pintar (Mobile Bottom Nav) -->
+  <!-- Bar Navigasi Bawah Khusus Telefon Pintar (5 Ikon SVG Seragam 20x20px) -->
   <nav class="bottom-nav no-print" id="bottom-nav" aria-label="Navigasi mudah alih">
     <button type="button" class="bottom-nav-btn active" data-view="dashboard">
-      <span class="bnav-icon">📊</span>
+      <span class="bnav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </span>
       <span class="bnav-label">Utama</span>
     </button>
     <button type="button" class="bottom-nav-btn" data-view="record">
-      <span class="bnav-icon">⚡</span>
+      <span class="bnav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </span>
       <span class="bnav-label">Rekod</span>
     </button>
     <button type="button" class="bottom-nav-btn" data-view="transit">
-      <span class="bnav-icon">📑</span>
+      <span class="bnav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/></svg>
+      </span>
       <span class="bnav-label">Transit</span>
     </button>
     <button type="button" class="bottom-nav-btn" data-view="intervention">
-      <span class="bnav-icon">🎯</span>
+      <span class="bnav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+      </span>
       <span class="bnav-label">Susulan</span>
     </button>
-    <button type="button" class="bottom-nav-btn" id="bnav-more">
-      <span class="bnav-icon">☰</span>
+    <button type="button" class="bottom-nav-btn" data-view="menu" id="bnav-more">
+      <span class="bnav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </span>
       <span class="bnav-label">Menu</span>
     </button>
   </nav>

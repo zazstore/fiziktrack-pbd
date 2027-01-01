@@ -32,30 +32,42 @@
   let selectedQuickTP = 4;
   let batchSelections = {}; // { studentId: tpNumber }
 
+  const METHOD_SVG = {
+    "Latihan": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    "Ujian": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    "Pemerhatian": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    "Aktiviti Amali": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M8 15h8"/></svg>',
+    "Hasil Kerja Murid": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z"/></svg>'
+  };
+
   const PAGE_META = {
     dashboard: {
-      title: "Papan Pemuka Analisis PBD",
-      subtitle: "Analisis masa nyata penguasaan murid Fizik Tingkatan 4 (Output 2)"
+      title: "Papan Pemuka",
+      subtitle: "Pantau perkembangan penguasaan murid Fizik Tingkatan 4"
     },
     record: {
-      title: "Perekodan Pantas & Berkelompok",
-      subtitle: "Input tunggal — sekali rekod untuk kemas kini Transit, Analisis & Pelaporan"
+      title: "Perekodan Pantas",
+      subtitle: "Input tunggal — sekali rekod untuk Transit, Analisis & Pelaporan"
     },
     transit: {
-      title: "Rekod Transit PBD Automatik",
-      subtitle: "Matriks penguasaan murid mengikut Bab & Standard Pembelajaran DSKP Fizik T4 (Output 1)"
+      title: "Rekod Transit PBD",
+      subtitle: "Matriks penguasaan murid mengikut Bab & Standard Pembelajaran"
     },
     intervention: {
-      title: "Tindakan Susulan & Bank Intervensi",
-      subtitle: "Strategi pemulihan, pengukuhan dan pengayaan khusus Fizik Tingkatan 4"
+      title: "Tindakan Susulan",
+      subtitle: "Strategi pemulihan, pengukuhan & pengayaan khusus Fizik T4"
     },
     report: {
-      title: "Pertimbangan Profesional & Pelaporan Sekolah",
-      subtitle: "Pengesahan TP keseluruhan oleh guru & eksport selari SPPB/IDME (Output 3)"
+      title: "Pelaporan & Eksport",
+      subtitle: "Pertimbangan profesional guru & eksport selari SPPB/IDME"
     },
     students: {
-      title: "Pengurusan Senarai Murid",
-      subtitle: "Tambah, import pukal daripada Excel, atau kemas kini senarai murid Fizik Tingkatan 4"
+      title: "Urus Murid",
+      subtitle: "Tambah, import pukal dari Excel, atau kemas kini senarai murid"
+    },
+    menu: {
+      title: "Menu Pengurusan",
+      subtitle: "Akses pengurusan murid, pelaporan, sandaran & akaun guru"
     }
   };
 
@@ -159,20 +171,23 @@
     const topLabel = document.getElementById("topbar-sync-label");
     const logoutBtn = document.getElementById("btn-logout");
     const topLogoutBtn = document.getElementById("btn-topbar-logout");
+    const menuLogoutBtn = document.getElementById("menu-btn-logout");
+    const menuStatusTitle = document.getElementById("menu-status-title");
+    const menuStatusDesc = document.getElementById("menu-status-desc");
     const emptyBanner = document.getElementById("cloud-empty-banner");
 
     sidePill.classList.remove("sync-warn", "sync-offline");
     topBtn.classList.remove("pending", "offline");
 
     // Kemas kini maklumat guru
-    const teacherName = cloud.teacherName || "Cikgu Farah";
+    const teacherName = cloud.teacherName || "Guru Fizik";
     const initials = teacherName
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map((w) => w[0].toUpperCase())
       .join("");
-    document.getElementById("teacher-avatar").textContent = initials || "CF";
+    document.getElementById("teacher-avatar").textContent = initials || "GF";
     document.getElementById("teacher-name-label").textContent = `${teacherName} (Fizik T4)`;
     document.getElementById("sidebar-meta-text").textContent = `KSSM Fizik Tingkatan 4 • ${state.students.length} Murid`;
 
@@ -180,30 +195,39 @@
     if (isCloudActive()) {
       logoutBtn.style.display = "inline-block";
       topLogoutBtn.style.display = "inline-flex";
+      if (menuLogoutBtn) menuLogoutBtn.style.display = "flex";
       emptyBanner.classList.toggle("show", state.students.length === 0);
 
       if (cloud.syncing) {
         sidePill.classList.add("sync-warn");
         sideText.textContent = "Menyegerak ke Cloud D1...";
         topBtn.classList.add("pending");
-        topLabel.textContent = isPhone ? "🔄 Sync..." : "🔄 Menyegerak...";
+        topLabel.textContent = isPhone ? "Sync..." : "Menyegerak...";
+        if (menuStatusTitle) menuStatusTitle.textContent = "Menyegerak dengan Cloud D1...";
       } else if (!navigator.onLine || offlineQueue.length > 0) {
         sidePill.classList.add("sync-offline");
         const qTxt = offlineQueue.length > 0 ? ` (${offlineQueue.length} menunggu)` : "";
         sideText.textContent = `Offline${qTxt} — Auto-Sync sedia`;
         topBtn.classList.add("offline");
-        topLabel.textContent = isPhone ? `🟠 Offline${offlineQueue.length ? " (" + offlineQueue.length + ")" : ""}` : `🟠 Offline${qTxt}`;
+        topLabel.textContent = isPhone ? `Offline${offlineQueue.length ? " (" + offlineQueue.length + ")" : ""}` : `Offline${qTxt}`;
+        if (menuStatusTitle) menuStatusTitle.textContent = `Mod Luar Talian${qTxt}`;
+        if (menuStatusDesc) menuStatusDesc.textContent = `Akaun: ${teacherName}. Perubahan akan disegerak automatik apabila internet pulih.`;
       } else {
         const jam = formatTimeShort(cloud.lastSyncedAt);
         sideText.textContent = `Cloud D1 Aktif${jam ? " • " + jam : ""}`;
-        topLabel.textContent = isPhone ? "☁️ D1 Aktif" : `☁️ Cloud D1 Disegerak${jam ? " (" + jam + ")" : ""}`;
+        topLabel.textContent = isPhone ? "D1 Aktif" : `Cloud D1 Aktif${jam ? " (" + jam + ")" : ""}`;
+        if (menuStatusTitle) menuStatusTitle.textContent = `Cloud D1 Aktif${jam ? " • " + jam : ""}`;
+        if (menuStatusDesc) menuStatusDesc.textContent = `Log masuk sebagai ${teacherName}${cloud.user && cloud.user.username ? " (@" + cloud.user.username + ")" : ""} • ${state.students.length} murid berdaftar.`;
       }
     } else {
       logoutBtn.style.display = "none";
       topLogoutBtn.style.display = "none";
+      if (menuLogoutBtn) menuLogoutBtn.style.display = "none";
       emptyBanner.classList.remove("show");
-      sideText.textContent = "Storan Tempatan (Offline Ready)";
-      topLabel.textContent = isPhone ? "💾 Lokal" : "💾 Mod Tempatan";
+      sideText.textContent = "Storan Tempatan";
+      topLabel.textContent = isPhone ? "Lokal" : "Mod Tempatan";
+      if (menuStatusTitle) menuStatusTitle.textContent = "Mod Demo Tempatan";
+      if (menuStatusDesc) menuStatusDesc.textContent = "Data disimpan pada pelayar peranti ini sahaja.";
     }
   }
 
@@ -628,7 +652,7 @@
     METHODS.forEach((m) => {
       const opt = document.createElement("option");
       opt.value = m.id;
-      opt.textContent = `${m.icon} ${m.label}`;
+      opt.textContent = m.label;
       btMethod.appendChild(opt);
     });
 
@@ -638,7 +662,7 @@
       btn.type = "button";
       btn.className = `method-pill${m.id === selectedQuickMethod ? " selected" : ""}`;
       btn.dataset.method = m.id;
-      btn.innerHTML = `<span>${m.icon}</span><span>${escapeHtml(m.label)}</span>`;
+      btn.innerHTML = `${METHOD_SVG[m.id] || ""}<span>${escapeHtml(m.label)}</span>`;
       btn.addEventListener("click", () => {
         selectedQuickMethod = m.id;
         qlMethods.querySelectorAll(".method-pill").forEach((b) => b.classList.remove("selected"));
@@ -800,7 +824,7 @@
       btn.classList.toggle("active", isMatch);
       if (isMatch) matchedBottom = true;
     });
-    if (bnavMore) bnavMore.classList.toggle("active", !matchedBottom);
+    if (bnavMore && !matchedBottom) bnavMore.classList.add("active");
 
     const meta = PAGE_META[viewName] || PAGE_META.dashboard;
     document.getElementById("topbar-title").textContent = meta.title;
@@ -892,6 +916,18 @@
     `;
     document.getElementById("dashboard-kpis").innerHTML = kpiHtml;
 
+    // Kad Perhatian Guru (Gaya Konsep)
+    const attCard = document.getElementById("dashboard-attention-card");
+    if (attCard) {
+      if (riskRows.length > 0) {
+        attCard.style.display = "flex";
+        document.getElementById("attention-title").textContent = `${riskRows.length} murid memerlukan perhatian`;
+        document.getElementById("attention-desc").textContent = "Murid dengan rekod TP1 atau TP2. Semak keperluan pemulihan dan rancang tindakan susulan.";
+      } else {
+        attCard.style.display = "none";
+      }
+    }
+
     // Carta 1: Taburan TP1-TP6
     const tpCounts = [0, 0, 0, 0, 0, 0, 0];
     records.forEach((r) => tpCounts[r.tp]++);
@@ -901,9 +937,11 @@
       const pct = totalRecords > 0 ? Math.round((cnt / totalRecords) * 100) : 0;
       chartTpHtml += `
         <div class="bar-row">
-          <div class="bar-label">TP${tp} (${tp <= 2 ? "Pemulihan" : tp <= 4 ? "Sederhana" : "Cemerlang"})</div>
+          <div class="bar-top">
+            <span class="bar-label">TP${tp} · ${tp <= 2 ? "Pemulihan" : tp <= 4 ? "Sederhana" : "Cemerlang"}</span>
+            <span class="bar-val">${cnt} · ${pct}%</span>
+          </div>
           <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${tpColorHex(tp)};"></div></div>
-          <div class="bar-val">${cnt} (${pct}%)</div>
         </div>
       `;
     }
@@ -919,9 +957,11 @@
       const color = avg === 0 ? "#cbd5e1" : avg < 3 ? "#dc2626" : avg < 4.2 ? "#d97706" : "#16a34a";
       chartChapHtml += `
         <div class="bar-row">
-          <div class="bar-label" title="${escapeHtml(ch.code + ': ' + ch.title)}">${escapeHtml(ch.code)}: ${escapeHtml(ch.title)}</div>
+          <div class="bar-top">
+            <span class="bar-label" title="${escapeHtml(ch.code + ': ' + ch.title)}">${escapeHtml(ch.code)} · ${escapeHtml(ch.title)}</span>
+            <span class="bar-val">${cRecs.length > 0 ? "TP " + avg.toFixed(2) : "Belum ada"}</span>
+          </div>
           <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
-          <div class="bar-val">${cRecs.length > 0 ? "TP " + avg.toFixed(2) : "Belum ada"}</div>
         </div>
       `;
     });
@@ -935,9 +975,11 @@
       const pct = totalRecords > 0 ? Math.round((cnt / totalRecords) * 100) : 0;
       chartMethodHtml += `
         <div class="bar-row">
-          <div class="bar-label">${m.icon} ${escapeHtml(m.label)}</div>
+          <div class="bar-top">
+            <span class="bar-label">${escapeHtml(m.label)}</span>
+            <span class="bar-val">${cnt} · ${pct}%</span>
+          </div>
           <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${methodColors[idx]};"></div></div>
-          <div class="bar-val">${cnt} (${pct}%)</div>
         </div>
       `;
     });
@@ -1088,6 +1130,34 @@
       return true;
     });
 
+    const countPill = document.getElementById("transit-count-pill");
+    if (countPill) countPill.textContent = `${students.length} murid`;
+
+    // Render Kad Murid Ringkas untuk Paparan Telefon (Gaya Konsep)
+    const cardsList = document.getElementById("transit-cards-list");
+    if (cardsList) {
+      if (students.length === 0) {
+        cardsList.innerHTML = `<div class="empty-state">Tiada murid ditemui.</div>`;
+      } else {
+        cardsList.innerHTML = students
+          .map((st) => {
+            const stRecs = getStudentRecords(st.id, scope === "CHAPTERS" ? "ALL" : scope);
+            const latestTp = stRecs.length > 0 ? stRecs[stRecs.length - 1].tp : null;
+            const scopeLabel = scope === "CHAPTERS" ? `${stRecs.length} eviden` : `${getChapter(scope).code} · ${stRecs.length} eviden`;
+            return `
+              <button type="button" class="student-row-card cell-click" data-sid="${st.id}">
+                <div style="min-width:0;">
+                  <strong>${escapeHtml(st.name)}</strong>
+                  <small>${escapeHtml(st.kelas)} · ${escapeHtml(scopeLabel)}</small>
+                </div>
+                <span class="tp-badge ${tpClass(latestTp)}">${latestTp ? "TP" + latestTp : "—"}</span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+    }
+
     const thead = document.getElementById("transit-thead");
     const tbody = document.getElementById("transit-tbody");
 
@@ -1236,7 +1306,7 @@
     guideWrap.innerHTML = `
       <div class="tier-card tier-low">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="color:#b91c1c;">🔴 Pemulihan (TP1 – TP2)</strong>
+          <strong style="color:#b91c1c;"><span class="tier-dot" style="background:#dc2626;"></span>Pemulihan · TP1–TP2</strong>
           <span class="tp-badge tp-low">${lowCnt} murid</span>
         </div>
         <ul class="tier-list">
@@ -1245,7 +1315,7 @@
               (item) => `
               <li>
                 ${escapeHtml(item)}
-                <button type="button" class="btn btn-outline btn-sm btn-use-strategy" style="margin-left:6px; padding:2px 7px; font-size:11px;"
+                <button type="button" class="btn btn-outline btn-sm btn-use-strategy" style="margin-left:6px; padding:2px 8px; font-size:11px;"
                   data-cat="Pemulihan" data-cid="${ch.id}" data-text="${escapeHtml(item)}">Guna</button>
               </li>`
             )
@@ -1255,7 +1325,7 @@
 
       <div class="tier-card tier-mid">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="color:#b45309;">🟡 Pengukuhan (TP3 – TP4)</strong>
+          <strong style="color:#a65c00;"><span class="tier-dot" style="background:#d97706;"></span>Pengukuhan · TP3–TP4</strong>
           <span class="tp-badge tp-mid">${midCnt} murid</span>
         </div>
         <ul class="tier-list">
@@ -1264,7 +1334,7 @@
               (item) => `
               <li>
                 ${escapeHtml(item)}
-                <button type="button" class="btn btn-outline btn-sm btn-use-strategy" style="margin-left:6px; padding:2px 7px; font-size:11px;"
+                <button type="button" class="btn btn-outline btn-sm btn-use-strategy" style="margin-left:6px; padding:2px 8px; font-size:11px;"
                   data-cat="Pengukuhan" data-cid="${ch.id}" data-text="${escapeHtml(item)}">Guna</button>
               </li>`
             )
@@ -1274,7 +1344,7 @@
 
       <div class="tier-card tier-high">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="color:#15803d;">🟢 Pengayaan (TP5 – TP6)</strong>
+          <strong style="color:#15803d;"><span class="tier-dot" style="background:#16a34a;"></span>Pengayaan · TP5–TP6</strong>
           <span class="tp-badge tp-high">${highCnt} murid</span>
         </div>
         <ul class="tier-list">
@@ -1283,7 +1353,7 @@
               (item) => `
               <li>
                 ${escapeHtml(item)}
-                <button type="button" class="btn btn-outline btn-sm btn-use-strategy" style="margin-left:6px; padding:2px 7px; font-size:11px;"
+                <button type="button" class="btn btn-outline btn-sm btn-use-strategy" style="margin-left:6px; padding:2px 8px; font-size:11px;"
                   data-cat="Pengayaan" data-cid="${ch.id}" data-text="${escapeHtml(item)}">Guna</button>
               </li>`
             )
@@ -1806,7 +1876,7 @@
       if (cloud.detected && !cloud.authenticated) {
         showAuthOverlay();
       } else if (window.innerWidth <= 767) {
-        openSidebarDrawer();
+        switchView("menu");
       }
     });
 
@@ -1856,7 +1926,6 @@
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
 
-    document.getElementById("bnav-more").addEventListener("click", openSidebarDrawer);
     document.getElementById("sidebar-backdrop").addEventListener("click", closeSidebarDrawer);
     document.getElementById("sidebar-close-btn").addEventListener("click", closeSidebarDrawer);
 
@@ -1865,6 +1934,28 @@
       if (sb.classList.contains("open")) closeSidebarDrawer();
       else openSidebarDrawer();
     });
+
+    // Halaman Menu telefon
+    document.querySelectorAll("[data-menu-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.menuNav));
+    });
+    document.getElementById("menu-btn-backup").addEventListener("click", () => document.getElementById("btn-backup-json").click());
+    document.getElementById("menu-btn-restore").addEventListener("click", () => document.getElementById("btn-restore-json").click());
+    document.getElementById("menu-btn-reset").addEventListener("click", () => document.getElementById("btn-reset-demo").click());
+    document.getElementById("menu-btn-logout").addEventListener("click", performLogout);
+
+    // Suis Senarai / Matriks pada Rekod Transit telefon
+    document.querySelectorAll("[data-tr-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-tr-mode]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const transitSec = document.getElementById("view-transit");
+        transitSec.classList.toggle("force-matrix", btn.dataset.trMode === "matrix");
+      });
+    });
+
+    document.getElementById("btn-dash-to-transit").addEventListener("click", () => switchView("transit"));
+    document.getElementById("btn-attention-action").addEventListener("click", () => switchView("intervention"));
 
     window.addEventListener("resize", updateSyncIndicators);
 
@@ -1876,9 +1967,9 @@
     document.getElementById("dash-chapter").addEventListener("change", renderDashboard);
 
     // Subtab Perekodan
-    document.querySelectorAll(".subtab-btn").forEach((btn) => {
+    document.querySelectorAll("[data-rec-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".subtab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("[data-rec-tab]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const mode = btn.dataset.recTab;
         document.getElementById("rec-panel-single").style.display = mode === "single" ? "block" : "none";
