@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>FizikTrack PBD — Sistem Pengurusan PBD Fizik Tingkatan 4</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f2547" />
@@ -10,15 +10,19 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- Latar Gelap Menu Sisi (Telefon & Tablet) -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
     <!-- Sidebar Navigasi -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-row">
           <div class="brand-icon">Fz</div>
-          <div>
+          <div style="flex:1; min-width:0;">
             <h1>FizikTrack PBD</h1>
             <p>Sekali Rekod, Tiga Output</p>
           </div>
+          <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Tutup menu">&times;</button>
         </div>
       </div>
 
@@ -83,7 +87,7 @@
       <header class="topbar">
         <div class="topbar-left">
           <button class="menu-toggle" id="menu-toggle" aria-label="Buka menu">☰</button>
-          <div>
+          <div class="topbar-titles">
             <h2 class="page-title" id="topbar-title">Papan Pemuka Analisis PBD</h2>
             <p class="page-subtitle" id="topbar-subtitle">Analisis masa nyata penguasaan 68 murid Fizik Tingkatan 4</p>
           </div>
@@ -92,12 +96,12 @@
           <button type="button" class="sync-chip no-print" id="btn-sync-now" title="Klik untuk segerak data terkini daripada Cloud D1">
             <span id="topbar-sync-label">💾 Mod Tempatan</span>
           </button>
-          <button class="btn btn-primary btn-sm no-print" id="btn-jump-record">+ Rekod PBD Baharu</button>
+          <button class="btn btn-primary btn-sm no-print topbar-cta" id="btn-jump-record">+ Rekod PBD</button>
           <div class="teacher-chip" id="teacher-chip" title="Akaun guru aktif">
             <div class="teacher-avatar" id="teacher-avatar">GF</div>
-            <span id="teacher-name-label">Guru Fizik (T4)</span>
+            <span class="teacher-name-text" id="teacher-name-label">Guru Fizik (T4)</span>
           </div>
-          <button type="button" class="btn btn-outline btn-sm no-print" id="btn-topbar-logout" style="display:none;" title="Tukar akaun guru">🚪 Tukar Guru</button>
+          <button type="button" class="btn btn-outline btn-sm no-print topbar-logout" id="btn-topbar-logout" style="display:none;" title="Tukar akaun guru">🚪 Tukar Guru</button>
         </div>
       </header>
 
@@ -413,7 +417,8 @@
                 <span class="tp-badge tp-high">TP5–TP6 Pengayaan</span>
               </div>
             </div>
-            <div class="table-wrap">
+      <div class="table-scroll-hint no-print">← Leret jadual ke kiri / kanan untuk lihat semua lajur →</div>
+            <div class="table-wrap transit-table-wrap">
               <table id="transit-table">
                 <thead id="transit-thead"></thead>
                 <tbody id="transit-tbody"></tbody>
@@ -757,6 +762,30 @@
       <div class="modal-body" id="modal-student-body"></div>
     </div>
   </div>
+
+  <!-- Bar Navigasi Bawah Khusus Telefon Pintar (Mobile Bottom Nav) -->
+  <nav class="bottom-nav no-print" id="bottom-nav" aria-label="Navigasi mudah alih">
+    <button type="button" class="bottom-nav-btn active" data-view="dashboard">
+      <span class="bnav-icon">📊</span>
+      <span class="bnav-label">Utama</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-view="record">
+      <span class="bnav-icon">⚡</span>
+      <span class="bnav-label">Rekod</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-view="transit">
+      <span class="bnav-icon">📑</span>
+      <span class="bnav-label">Transit</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-view="intervention">
+      <span class="bnav-icon">🎯</span>
+      <span class="bnav-label">Susulan</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" id="bnav-more">
+      <span class="bnav-icon">☰</span>
+      <span class="bnav-label">Menu</span>
+    </button>
+  </nav>
 
   <!-- Toast Notifikasi -->
   <div class="toast" id="toast"></div>

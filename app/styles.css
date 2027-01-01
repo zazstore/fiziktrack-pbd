@@ -1016,36 +1016,439 @@ tbody tr:hover {
   border-color: #fecaca;
 }
 
-/* Responsif Mudah Alih */
-@media (max-width: 960px) {
+/* Latar Gelap Menu Sisi (Drawer Backdrop) & Butang Tutup */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(2px);
+  z-index: 38;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.sidebar-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sidebar-close-btn {
+  display: none;
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Petunjuk Leret Jadual (Hanya pada Tablet/Telefon) */
+.table-scroll-hint {
+  display: none;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: center;
+  background: #f1f5f9;
+  padding: 5px 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.table-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Lajur Nama Murid Lekat di Kiri pada Jadual Rekod Transit */
+.transit-table-wrap th:nth-child(2),
+.transit-table-wrap td:nth-child(2) {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #ffffff;
+  box-shadow: 2px 0 6px rgba(15, 37, 71, 0.06);
+  min-width: 155px;
+}
+
+.transit-table-wrap th:nth-child(2) {
+  background: #f8fafd;
+  z-index: 3;
+}
+
+.topbar-titles {
+  min-width: 0;
+}
+
+/* Bar Navigasi Bawah Khusus Telefon Pintar (Mobile Bottom Nav) */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 18px rgba(15, 37, 71, 0.08);
+  z-index: 35;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+}
+
+.bottom-nav-btn {
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 2px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.bottom-nav-btn .bnav-icon {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.bottom-nav-btn .bnav-label {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.bottom-nav-btn.active {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* ===========================================================================
+   TABLET VIEW (768px – 1099px): Susun Atur Seimbang iPad / Android Tablet
+   =========================================================================== */
+@media (max-width: 1099px) {
   .sidebar {
     position: fixed;
-    left: -280px;
-    transition: left 0.25s ease;
+    left: -290px;
+    width: 278px;
+    transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 8px 0 32px rgba(15, 23, 42, 0.32);
   }
   .sidebar.open {
     left: 0;
   }
-  .menu-toggle {
+  .sidebar-close-btn {
     display: inline-flex;
   }
-  .grid-2, .grid-3, .form-grid {
-    grid-template-columns: 1fr;
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
   }
   .topbar {
-    padding: 12px 16px;
+    padding: 12px 18px;
+  }
+  .page-title {
+    font-size: 17px;
   }
   .content-body {
-    padding: 16px;
+    padding: 18px 18px 36px;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .grid-2 {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .table-scroll-hint {
+    display: block;
+  }
+}
+
+/* ===========================================================================
+   PHONE VIEW (<= 767px): Pengalaman Aplikasi Mudah Alih Lega & Mesra Ibu Jari
+   =========================================================================== */
+@media (max-width: 767px) {
+  /* Bar atas 1 baris kemas tanpa bersesak */
+  .topbar {
+    padding: 10px 12px;
+    gap: 8px;
+    min-height: 56px;
+  }
+  .topbar-left {
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .page-title {
+    font-size: 15.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .page-subtitle {
+    display: none;
+  }
+  .topbar-right {
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .topbar-cta,
+  .topbar-logout,
+  .teacher-name-text {
+    display: none !important;
+  }
+  .teacher-chip {
+    padding: 3px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .teacher-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 11.5px;
+  }
+  .sync-chip {
+    padding: 5px 8px;
+    font-size: 11px;
+    max-width: 118px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Ruang kandungan & jarak selamat untuk Bottom Nav */
+  .content-body {
+    padding: 12px 12px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 14.5px;
+  }
+  .card-desc {
+    font-size: 12px;
+  }
+
+  /* Kad KPI 2 lajur seimbang (Kad 1 lebar penuh, baki 2x2) */
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    padding: 12px 13px;
+  }
+  .kpi-card:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .kpi-card:first-child .kpi-value {
+    margin: 0;
+    font-size: 26px;
+  }
+  .kpi-value {
+    font-size: 22px;
+    margin: 4px 0 2px;
+  }
+  .kpi-label {
+    font-size: 10.5px;
+  }
+  .kpi-meta {
+    font-size: 11px;
+  }
+
+  /* Grid 1 lajur pada telefon */
+  .grid-2, .grid-3, .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Penapis & input mesra sentuhan (44px tinggi, 16px fon elak iOS auto-zoom) */
+  .filter-bar {
+    padding: 11px 12px;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+  }
+  select, input[type="text"], input[type="date"], input[type="search"], input[type="password"], textarea {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 10px 12px;
+    width: 100%;
+  }
+  textarea {
+    min-height: 76px;
+  }
+  .btn {
+    min-height: 42px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  /* Subtab lebar penuh sekata */
+  .subtabs {
+    display: flex;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .subtab-btn {
+    flex: 1;
+    padding: 9px 6px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* Bar Carta 2 baris: Label & Nilai di atas, Bar lebar penuh di bawah */
+  .bar-chart {
+    gap: 12px;
+  }
+  .bar-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "label val"
+      "track track";
+    gap: 4px 8px;
+  }
+  .bar-label {
+    grid-area: label;
+    font-size: 12.5px;
+  }
+  .bar-val {
+    grid-area: val;
+    font-size: 12px;
+  }
+  .bar-track {
+    grid-area: track;
+    height: 14px;
+  }
+
+  /* Perekodan Pantas Makmal: sasaran ibu jari besar & selesa */
+  .method-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .method-pill {
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 12.5px;
   }
   .tp-selector {
     grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .tp-choice {
+    padding: 12px 4px;
+    min-height: 58px;
+    font-size: 15px;
+  }
+
+  /* Butang mini Batch Entry lebih besar untuk sentuhan */
+  .mini-tp-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+
+  /* Jadual lebih kemas pada telefon */
+  th, td {
+    padding: 8px 9px;
+    font-size: 12.5px;
+  }
+  .transit-table-wrap th:nth-child(2),
+  .transit-table-wrap td:nth-child(2) {
+    min-width: 135px;
+    max-width: 150px;
+  }
+
+  /* Banner & Modal mesra telefon */
+  .cloud-banner {
+    padding: 12px 14px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+  .modal-box {
+    max-height: 90vh;
+    border-radius: 16px 16px 12px 12px;
+  }
+  .modal-header, .modal-body {
+    padding: 14px;
+  }
+
+  /* Skrin Log Masuk selesa di telefon */
+  .auth-overlay {
+    padding: 12px;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+  .auth-card {
+    padding: 20px 16px;
+    margin: auto 0;
+  }
+
+  /* Aktifkan Bar Navigasi Bawah & angkat Toast supaya tidak bertindih */
+  .bottom-nav {
+    display: grid;
+  }
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 13px;
   }
 }
 
 /* Mod Cetakan */
 @media print {
-  .sidebar, .topbar, .filter-bar, .no-print, .toast, .modal-backdrop {
+  .sidebar, .sidebar-backdrop, .bottom-nav, .topbar, .filter-bar, .no-print, .toast, .modal-backdrop {
     display: none !important;
   }
   body, .main-content, .content-body {

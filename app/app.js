@@ -176,6 +176,7 @@
     document.getElementById("teacher-name-label").textContent = `${teacherName} (Fizik T4)`;
     document.getElementById("sidebar-meta-text").textContent = `KSSM Fizik Tingkatan 4 • ${state.students.length} Murid`;
 
+    const isPhone = window.innerWidth <= 767;
     if (isCloudActive()) {
       logoutBtn.style.display = "inline-block";
       topLogoutBtn.style.display = "inline-flex";
@@ -185,24 +186,24 @@
         sidePill.classList.add("sync-warn");
         sideText.textContent = "Menyegerak ke Cloud D1...";
         topBtn.classList.add("pending");
-        topLabel.textContent = "🔄 Menyegerak...";
+        topLabel.textContent = isPhone ? "🔄 Sync..." : "🔄 Menyegerak...";
       } else if (!navigator.onLine || offlineQueue.length > 0) {
         sidePill.classList.add("sync-offline");
         const qTxt = offlineQueue.length > 0 ? ` (${offlineQueue.length} menunggu)` : "";
         sideText.textContent = `Offline${qTxt} — Auto-Sync sedia`;
         topBtn.classList.add("offline");
-        topLabel.textContent = `🟠 Offline${qTxt}`;
+        topLabel.textContent = isPhone ? `🟠 Offline${offlineQueue.length ? " (" + offlineQueue.length + ")" : ""}` : `🟠 Offline${qTxt}`;
       } else {
         const jam = formatTimeShort(cloud.lastSyncedAt);
         sideText.textContent = `Cloud D1 Aktif${jam ? " • " + jam : ""}`;
-        topLabel.textContent = `☁️ Cloud D1 Disegerak${jam ? " (" + jam + ")" : ""}`;
+        topLabel.textContent = isPhone ? "☁️ D1 Aktif" : `☁️ Cloud D1 Disegerak${jam ? " (" + jam + ")" : ""}`;
       }
     } else {
       logoutBtn.style.display = "none";
       topLogoutBtn.style.display = "none";
       emptyBanner.classList.remove("show");
       sideText.textContent = "Storan Tempatan (Offline Ready)";
-      topLabel.textContent = "💾 Mod Tempatan";
+      topLabel.textContent = isPhone ? "💾 Lokal" : "💾 Mod Tempatan";
     }
   }
 
@@ -773,6 +774,16 @@
   // ---------------------------------------------------------------------------
   // Navigasi Antara Modul
   // ---------------------------------------------------------------------------
+  function openSidebarDrawer() {
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("sidebar-backdrop").classList.add("open");
+  }
+
+  function closeSidebarDrawer() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebar-backdrop").classList.remove("open");
+  }
+
   function switchView(viewName) {
     document.querySelectorAll(".view-section").forEach((sec) => sec.classList.remove("active"));
     const target = document.getElementById(`view-${viewName}`);
@@ -782,10 +793,20 @@
       btn.classList.toggle("active", btn.dataset.view === viewName);
     });
 
+    const bnavMore = document.getElementById("bnav-more");
+    let matchedBottom = false;
+    document.querySelectorAll(".bottom-nav-btn[data-view]").forEach((btn) => {
+      const isMatch = btn.dataset.view === viewName;
+      btn.classList.toggle("active", isMatch);
+      if (isMatch) matchedBottom = true;
+    });
+    if (bnavMore) bnavMore.classList.toggle("active", !matchedBottom);
+
     const meta = PAGE_META[viewName] || PAGE_META.dashboard;
     document.getElementById("topbar-title").textContent = meta.title;
     document.getElementById("topbar-subtitle").textContent = meta.subtitle;
-    document.getElementById("sidebar").classList.remove("open");
+    closeSidebarDrawer();
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
     renderAll();
   }
@@ -1784,6 +1805,8 @@
     document.getElementById("teacher-chip").addEventListener("click", () => {
       if (cloud.detected && !cloud.authenticated) {
         showAuthOverlay();
+      } else if (window.innerWidth <= 767) {
+        openSidebarDrawer();
       }
     });
 
@@ -1824,14 +1847,26 @@
       }
     });
 
-    // Navigasi sidebar
+    // Navigasi sidebar, drawer backdrop & bar navigasi bawah telefon
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
 
-    document.getElementById("menu-toggle").addEventListener("click", () => {
-      document.getElementById("sidebar").classList.toggle("open");
+    document.querySelectorAll(".bottom-nav-btn[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
+
+    document.getElementById("bnav-more").addEventListener("click", openSidebarDrawer);
+    document.getElementById("sidebar-backdrop").addEventListener("click", closeSidebarDrawer);
+    document.getElementById("sidebar-close-btn").addEventListener("click", closeSidebarDrawer);
+
+    document.getElementById("menu-toggle").addEventListener("click", () => {
+      const sb = document.getElementById("sidebar");
+      if (sb.classList.contains("open")) closeSidebarDrawer();
+      else openSidebarDrawer();
+    });
+
+    window.addEventListener("resize", updateSyncIndicators);
 
     document.getElementById("btn-jump-record").addEventListener("click", () => switchView("record"));
     document.getElementById("btn-go-interventions").addEventListener("click", () => switchView("intervention"));
