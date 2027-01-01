@@ -487,6 +487,78 @@ async function handleApi(request, env, url) {
     );
   }
 
+  // 5b. Semak senarai username berdaftar (Lupa Username — memerlukan Kod Akses Sekolah)
+  if (path === "/api/auth/lookup-users" && method === "POST") {
+    if (!dbBound || !pinConfigured) {
+      return jsonResponse({ error: "Konfigurasi Cloud D1 atau TEACHER_PIN belum lengkap." }, 503);
+    }
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse({ error: "Format permintaan tidak sah." }, 400);
+    }
+    const schoolCode = String(body.schoolCode || "").trim();
+    const validCode = await timingSafeCompare(schoolCode, String(env.TEACHER_PIN).trim());
+    if (!validCode) {
+      return jsonResponse({ error: "Kod Akses Sekolah tidak tepat." }, 401);
+    }
+    await ensureSchema(env.DB);
+    const res = await env.DB.prepare(
+      `SELECT username, display_name, created_at FROM users ORDER BY display_name ASC`
+    ).all();
+    const users = (res.results || []).map((u) => ({
+      username: u.username,
+      displayName: u.display_name,
+      createdAt: u.created_at
+    }));
+    console.log(JSON.stringify({ event: "users_lookup", count: users.length }));
+    return jsonResponse({ ok: true, users });
+  }
+
+  // 5c. Tetap semula kata laluan guru (Lupa Kata Laluan — memerlukan Kod Akses Sekolah)
+  if (path === "/api/auth/reset-password" && method === "POST") {
+    if (!dbBound || !pinConfigured) {
+      return jsonResponse({ error: "Konfigurasi Cloud D1 atau TEACHER_PIN belum lengkap." }, 503);
+    }
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse({ error: "Format permintaan tidak sah." }, 400);
+    }
+    const username = normalizeUsername(body.username);
+    const newPassword = String(body.newPassword || "");
+    const schoolCode = String(body.schoolCode || "").trim();
+
+    if (!username) return jsonResponse({ error: "Sila masukkan Username akaun anda." }, 400);
+    if (newPassword.length < 4) return jsonResponse({ error: "Kata laluan baharu mestilah sekurang-kurangnya 4 aksara." }, 400);
+
+    const validCode = await timingSafeCompare(schoolCode, String(env.TEACHER_PIN).trim());
+    if (!validCode) {
+      return jsonResponse({ error: "Kod Akses Sekolah tidak tepat. Sila rujuk pentadbir/ketua panitia." }, 401);
+    }
+
+    await ensureSchema(env.DB);
+    const userRow = await env.DB.prepare(`SELECT id, username, display_name FROM users WHERE username = ?`)
+      .bind(username)
+      .first();
+    if (!userRow) {
+      return jsonResponse({ error: `Username "${username}" tidak ditemui dalam sistem.` }, 404);
+    }
+
+    const { salt, hash } = await hashPassword(newPassword);
+    await env.DB.prepare(`UPDATE users SET password_hash = ?, salt = ? WHERE id = ?`)
+      .bind(hash, salt, userRow.id)
+      .run();
+
+    console.log(JSON.stringify({ event: "password_reset", userId: userRow.id, username }));
+    return jsonResponse({
+      ok: true,
+      message: `Kata laluan bagi ${userRow.display_name} (@${userRow.username}) berjaya ditetapkan semula! Semua rekod murid anda kekal selamat.`
+    });
+  }
+
   // --- Semua laluan /api/data/* diasingkan sepenuhnya mengikut session.uid ---
   if (path.startsWith("/api/data")) {
     if (!dbBound || !pinConfigured) {

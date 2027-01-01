@@ -660,12 +660,14 @@
       </div>
 
       <div class="subtabs" style="width:100%; display:flex;">
-        <button type="button" class="subtab-btn active" data-auth-tab="login" style="flex:1;">🔐 Log Masuk</button>
-        <button type="button" class="subtab-btn" data-auth-tab="register" style="flex:1;">✨ Daftar Guru Baharu</button>
+        <button type="button" class="subtab-btn active" data-auth-tab="login" style="flex:1; padding:8px 8px; font-size:12.5px;">🔐 Log Masuk</button>
+        <button type="button" class="subtab-btn" data-auth-tab="register" style="flex:1; padding:8px 8px; font-size:12.5px;">✨ Daftar Guru</button>
+        <button type="button" class="subtab-btn" data-auth-tab="recover" style="flex:1; padding:8px 8px; font-size:12.5px;">🔑 Lupa ID/PIN</button>
       </div>
 
       <div class="auth-alert" id="auth-setup-alert" style="display:none;"></div>
       <div class="auth-error" id="auth-error"></div>
+      <div class="auth-alert" id="auth-success" style="display:none; background:#dcfce7; border-color:#86efac; color:#15803d;"></div>
 
       <!-- Borang Log Masuk -->
       <form id="form-login" style="display:flex; flex-direction:column; gap:12px;">
@@ -704,6 +706,32 @@
           ✨ Daftar Akaun Guru & Mula Guna
         </button>
       </form>
+
+      <!-- Borang Pemulihan Akaun (Lupa Username / Kata Laluan) -->
+      <div id="form-recover-wrap" style="display:none; flex-direction:column; gap:12px;">
+        <div class="form-field">
+          <label for="rec-school-code">1. Sahkan Kod Akses Sekolah (TEACHER_PIN)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="password" id="rec-school-code" placeholder="Masukkan Kod Akses Sekolah..." style="flex:1;" />
+            <button type="button" class="btn btn-outline btn-sm" id="btn-lookup-users">🔍 Semak ID</button>
+          </div>
+        </div>
+        <div id="rec-users-list" style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; font-size:12.5px;"></div>
+
+        <form id="form-reset-password" style="display:flex; flex-direction:column; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
+          <div class="form-field">
+            <label for="rec-username">2. Username Guru untuk Tetap Semula Kata Laluan</label>
+            <input type="text" id="rec-username" placeholder="Klik nama di atas atau taip username..." required />
+          </div>
+          <div class="form-field">
+            <label for="rec-new-password">Kata Laluan Baharu</label>
+            <input type="password" id="rec-new-password" placeholder="Minimum 4 aksara..." required />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-reset-pw-submit" style="width:100%; padding:10px;">
+            🔑 Tetap Semula Kata Laluan
+          </button>
+        </form>
+      </div>
 
       <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
         <button type="button" class="btn btn-outline btn-sm" id="btn-use-local-preview" style="width:100%;">

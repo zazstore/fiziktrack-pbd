@@ -333,8 +333,9 @@
     });
     document.getElementById("form-login").style.display = tabName === "login" ? "flex" : "none";
     document.getElementById("form-register").style.display = tabName === "register" ? "flex" : "none";
-    const errEl = document.getElementById("auth-error");
-    errEl.style.display = "none";
+    document.getElementById("form-recover-wrap").style.display = tabName === "recover" ? "flex" : "none";
+    document.getElementById("auth-error").style.display = "none";
+    document.getElementById("auth-success").style.display = "none";
   }
 
   function showAuthOverlay(errorMessage, preferredTab) {
@@ -1652,6 +1653,97 @@
         btn.disabled = false;
         btn.textContent = "✨ Daftar Akaun Guru & Mula Guna";
         updateSyncIndicators();
+      }
+    });
+
+    // Pemulihan Akaun: Semak Senarai Username Guru Berdaftar
+    document.getElementById("btn-lookup-users").addEventListener("click", async () => {
+      const schoolCode = document.getElementById("rec-school-code").value.trim();
+      const errEl = document.getElementById("auth-error");
+      const okEl = document.getElementById("auth-success");
+      const listEl = document.getElementById("rec-users-list");
+
+      errEl.style.display = "none";
+      okEl.style.display = "none";
+      if (!schoolCode) {
+        errEl.style.display = "block";
+        errEl.textContent = "Sila masukkan Kod Akses Sekolah (TEACHER_PIN) terlebih dahulu.";
+        return;
+      }
+
+      try {
+        const res = await apiFetch("/api/auth/lookup-users", {
+          method: "POST",
+          body: JSON.stringify({ schoolCode })
+        });
+        const users = res.users || [];
+        listEl.style.display = "block";
+        if (users.length === 0) {
+          listEl.innerHTML = "Belum ada akaun guru berdaftar lagi. Sila daftar di tab <strong>Daftar Guru</strong>.";
+        } else {
+          listEl.innerHTML =
+            `<div style="font-weight:700; margin-bottom:6px; color:var(--navy);">Senarai Akaun Guru Berdaftar (Klik untuk pilih):</div>` +
+            users
+              .map(
+                (u) => `
+                <button type="button" class="btn btn-outline btn-sm btn-pick-rec-user" data-uname="${escapeHtml(u.username)}"
+                  style="margin:2px 4px 2px 0;">
+                  ${escapeHtml(u.displayName)} (<strong>@${escapeHtml(u.username)}</strong>)
+                </button>`
+              )
+              .join("");
+        }
+      } catch (err) {
+        errEl.style.display = "block";
+        errEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("rec-users-list").addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-pick-rec-user");
+      if (!btn) return;
+      const uname = btn.dataset.uname;
+      document.getElementById("rec-username").value = uname;
+      document.getElementById("login-username").value = uname;
+      showToast(`Username "${uname}" dipilih! Anda boleh terus Log Masuk atau tetap semula kata laluan.`);
+    });
+
+    // Pemulihan Akaun: Tetap Semula Kata Laluan Baharu
+    document.getElementById("form-reset-password").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const schoolCode = document.getElementById("rec-school-code").value.trim();
+      const username = document.getElementById("rec-username").value.trim();
+      const newPassword = document.getElementById("rec-new-password").value;
+      const errEl = document.getElementById("auth-error");
+      const okEl = document.getElementById("auth-success");
+      const btn = document.getElementById("btn-reset-pw-submit");
+
+      errEl.style.display = "none";
+      okEl.style.display = "none";
+      if (!schoolCode) {
+        errEl.style.display = "block";
+        errEl.textContent = "Sila masukkan Kod Akses Sekolah (TEACHER_PIN) pada ruangan 1 di atas.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Menetapkan semula kata laluan...";
+      try {
+        const res = await apiFetch("/api/auth/reset-password", {
+          method: "POST",
+          body: JSON.stringify({ schoolCode, username, newPassword })
+        });
+        document.getElementById("rec-new-password").value = "";
+        document.getElementById("login-username").value = username;
+        setAuthTab("login");
+        okEl.style.display = "block";
+        okEl.textContent = res.message || "Kata laluan berjaya ditetapkan semula! Sila log masuk sekarang.";
+      } catch (err) {
+        errEl.style.display = "block";
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔑 Tetap Semula Kata Laluan";
       }
     });
 
